@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kịch bản quay cho PG</title>
+<meta name="claude:search" content="Công cụ tạo kịch bản quay TikTok cho nhân viên bán hàng tại cửa hàng. Người dùng chọn vùng, bài đăng, điền tên shop, mã nhân viên và tên, trang trả về bảng cảnh, lời thoại, clip gợi ý kèm hình nhỏ, caption, hashtag, prompt AI và mục nộp link video. Giao diện một cột tông xanh băng sáng, tối ưu cho điện thoại.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: thân thiện, rõ ràng, như trưởng nhóm nhắn việc cho PG
+   IDEA: tờ kịch bản quay phim (call sheet) in trên nền xanh băng
+   PICTURE: form + tờ kịch bản là hình chính; dải đầu trang gradient xanh băng có họa tiết mèo
+   COLOUR/TYPE: xanh băng #8DB6EE → #4F7FD6, nền trắng ngà xanh #F6FAFF, chữ xanh than #15284A; Be Vietnam Pro
+   LAYOUT: một cột 720px, thẻ trắng bo góc; dưới 600px xếp dọc, không cuộn ngang */
+:root{color-scheme:light;--bg:#F6FAFF;--card:#FFFFFF;--ink:#15284A;--mut:#5C6F8E;--line:#DCE7F7;--ice1:#EAF2FE;--ice2:#CFE0FA;--ice3:#9DC0F2;--blue:#4F7FD6;--deep:#2C57A8;--warn:#FFF6E3;--warnk:#8A5A00}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:hidden}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+h1,h2,h3{line-height:1.15;text-wrap:balance;margin:0}
+button,input,select{font:inherit}
+button{cursor:pointer}
+a{color:var(--deep)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{position:relative;overflow:hidden;background:linear-gradient(160deg,#B9D3F7 0%,#8DB6EE 45%,#5C8BDC 100%);color:#fff;padding:34px 0 84px}
+.top svg{position:absolute;right:-30px;bottom:-20px;width:240px;height:240px;opacity:.28}
+.top .tag{display:inline-block;background:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.5);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:600;margin-bottom:12px}
+.top h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.5px;text-shadow:0 2px 12px rgba(44,87,168,.35)}
+.top p{margin:10px 0 0;max-width:46ch;font-size:16px;color:#F4F8FF}
+</style>
+<header class="top">
+  <svg viewBox="0 0 200 200" aria-hidden="true"><path fill="#fff" d="M40 70 L60 20 L85 62 Q100 58 115 62 L140 20 L160 70 Q175 95 165 130 Q150 175 100 178 Q50 175 35 130 Q25 95 40 70Z"/></svg>
+  <div class="wrap">
+    <span class="tag">Nhá hàng 15–31/12</span>
+    <h1>Kịch bản quay hôm nay</h1>
+    <p>Điền thông tin, bấm tạo. Web soạn sẵn từng cảnh, lời thoại, clip nên dùng và caption để bạn quay liền.</p>
+  </div>
+</header>
+
+<style>
+.form{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-top:-56px;position:relative;box-shadow:0 14px 34px rgba(44,87,168,.14);display:grid;gap:14px}
+.form label{display:grid;gap:6px;font-weight:600;font-size:14px;color:var(--deep)}
+.form input,.form select{font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#FBFDFF;color:var(--ink);min-height:48px;width:100%}
+.form input:focus,.form select:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--ice3);outline-offset:1px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.three{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:12px}
+.go{background:linear-gradient(135deg,var(--blue),var(--deep));color:#fff;border:0;border-radius:14px;padding:14px;font-weight:700;font-size:17px;min-height:52px;box-shadow:0 6px 16px rgba(44,87,168,.25)}
+.err{color:#C0392B;font-size:14px;margin:0}
+@media(max-width:600px){.two,.three{grid-template-columns:minmax(0,1fr)}.form{padding:16px;border-radius:18px}}
+</style>
+<main class="wrap">
+<form class="form" id="f" autocomplete="on">
+  <div class="two">
+    <label>Vùng<select id="rg"></select></label>
+    <label>Bài đăng<select id="ps"></select></label>
+  </div>
+  <div class="three">
+    <label>Tên shop<input id="shop" placeholder="VD: TGDĐ Lê Văn Sỹ"></label>
+    <label>Mã nhân viên<input id="ma" placeholder="VD: 19050174" autocapitalize="characters"></label>
+    <label>Tên bạn<input id="pg" placeholder="VD: Ngọc Anh"></label>
+  </div>
+  <p class="err" id="err" hidden></p>
+  <button class="go" type="submit">Tạo kịch bản</button>
+</form>
+</main>
+
+<style>
+#out{padding:30px 16px 64px}
+.slate{background:var(--card);border-radius:20px;overflow:hidden;box-shadow:0 8px 24px rgba(44,87,168,.10);border:1px solid var(--line);margin-bottom:20px}
+.slate .hd{background:linear-gradient(135deg,var(--ice2),var(--ice1));padding:18px 18px 16px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start}
+.slate .hd small{display:block;color:var(--deep);font-weight:700;font-size:13px;margin-bottom:4px}
+.slate h2{font-size:clamp(22px,5.4vw,30px);font-weight:800;color:var(--ink)}
+.chip{display:inline-block;padding:5px 12px;border-radius:99px;background:var(--deep);color:#fff;font-size:13px;font-weight:700;white-space:nowrap}
+.slate .meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.slate .meta div{padding:12px 18px;border-right:1px solid var(--line);font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.slate .meta div:last-child{border:0}
+.slate .meta small{display:block;color:var(--mut);font-size:12px;font-weight:500}
+.note{background:var(--warn);color:var(--warnk);border-radius:14px;padding:12px 14px;font-size:15px;border-left:4px solid #F2B23A}
+.sec{margin:30px 0}
+.sec>h3{display:flex;align-items:center;gap:12px;font-size:clamp(20px,5vw,24px);font-weight:800;color:var(--ink);margin-bottom:14px;padding-bottom:10px;border-bottom:3px solid var(--ice2)}
+.sec>h3 i{flex:none;font-style:normal;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--blue),var(--deep));color:#fff;font-size:18px;box-shadow:0 4px 10px rgba(44,87,168,.25)}
+.hint{font-size:14px;color:var(--mut);margin:8px 0 0}
+@media(max-width:600px){.slate .meta{grid-template-columns:minmax(0,1fr)}.slate .meta div{border-right:0;border-bottom:1px solid var(--line)}}
+</style>
+<section id="out" class="wrap" hidden aria-live="polite"></section>
+
+<style>
+.clips{display:grid;gap:10px}
+.clip{display:grid;grid-template-columns:60px minmax(0,1fr);gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+.clip img{width:60px;height:107px;object-fit:cover;border-radius:10px;background:var(--ice1)}
+.clip b{display:block;font-size:15px}
+.clip code{display:block;font-size:13px;color:var(--mut);font-family:inherit;overflow-wrap:anywhere}
+.wm{display:block;color:var(--warnk);font-size:13px;margin-top:4px}
+.dl{display:inline-block;margin-top:8px;padding:9px 14px;border-radius:10px;background:var(--ice1);color:var(--deep);font-weight:700;font-size:14px;text-decoration:none;border:1px solid var(--ice2)}
+.scenes{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.scenes li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.scenes .t{font-weight:800;font-size:18px;color:var(--deep);line-height:1.15;white-space:nowrap}
+.scenes .t small{display:block;font-size:12px;color:var(--mut);font-weight:600;margin-top:2px}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;align-items:baseline;margin:3px 0;font-size:15px}
+.row em{font-style:normal;color:var(--mut);font-size:13px}
+.say{font-weight:700}
+.txt{justify-self:start;display:inline-block;background:var(--ink);color:#fff;padding:2px 9px;border-radius:7px;font-weight:600;overflow-wrap:anywhere}
+.reshuf{margin-top:12px;border:1.5px solid var(--ice2);background:var(--card);color:var(--deep);border-radius:12px;padding:10px 14px;min-height:44px;font-size:14px;font-weight:700}
+.vids{display:grid;align-items:start;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:0 0 12px}
+.vids figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.vids video{width:100%;aspect-ratio:9/16;object-fit:contain;background:#0d1a33;border-radius:10px;display:block}
+.vids figcaption{font-size:13px;font-weight:700;color:var(--deep);line-height:1.3}
+.vids figcaption small{display:block;font-weight:500;color:#5a6b88;font-size:12px}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:8px}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+ol.steps li::before{content:counter(s);display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:var(--ice1);color:var(--deep);font-weight:800;font-size:14px}
+.copy{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:10px 0;overflow:hidden}
+.copy .h{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:var(--ice1);font-weight:700;font-size:14px;color:var(--deep)}
+.copy pre{margin:0;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 "Be Vietnam Pro",system-ui,sans-serif}
+.copy button,.btn{border:0;background:var(--deep);color:#fff;border-radius:10px;padding:8px 14px;min-height:40px;font-size:14px;font-weight:700;text-decoration:none;display:inline-grid;place-items:center}
+.submit{background:linear-gradient(160deg,#EAF2FE,#DCE9FC);border:1px solid var(--ice2);border-radius:18px;padding:16px;display:grid;gap:12px}
+.submit label{display:grid;gap:6px;font-weight:700;font-size:14px;color:var(--deep)}
+.submit input{font-size:16px;padding:12px 14px;border:1.5px solid var(--ice2);border-radius:12px;background:#fff;min-height:48px;width:100%;color:var(--ink)}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.acts .btn{min-height:46px;padding:10px 16px;font-size:15px}
+.acts .btn.alt{background:#fff;color:var(--deep);border:1.5px solid var(--ice3)}
+.ok{color:#1E7A46;font-weight:700;font-size:14px;margin:0}
+.line{background:#fff;border:1.5px dashed var(--ice3);border-radius:10px;padding:10px;font-size:14px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+@media(max-width:420px){.scenes li{grid-template-columns:minmax(0,1fr);gap:6px}.scenes .t{display:flex;gap:8px;align-items:baseline}.scenes .t small{margin:0}}
+.foot{color:var(--mut);font-size:13px;margin-top:32px}
+</style>
+
+<script src="content.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let CLIPS=[],salt=0,last=null;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+$('#rg').innerHTML=Object.entries(REGIONS).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join('');
+$('#ps').innerHTML=[...new Set(POSTS.map(p=>p.gd))].map(g=>`<optgroup label="${esc(g)}">${POSTS.map((p,i)=>p.gd===g?`<option value="${i}">${p.date} (${p.dow}) · ${esc(p.angle)}</option>`:'').join('')}</optgroup>`).join('');
+for(const k of ['rg','shop','pg','ma']){const v=store.get('pgkb_'+k);if(v)$('#'+k).value=v}
+const now=new Date(),dd=String(now.getDate()).padStart(2,'0')+'/'+String(now.getMonth()+1).padStart(2,'0');
+const ti=POSTS.findIndex(p=>p.date===dd);if(ti>=0)$('#ps').value=ti;
+
+function hash(str){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);return h1>>>0}
+function rng(seed){let a=seed;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^A-Za-z0-9]/g,'');
+const AVOID={bian:['reno','r17','wm17'],helo:['r17'],goiten:[]};
+
+function pickClips(p,rg,R){
+  const bad=['nguoi','canhbao','khacsp','game',...(AVOID[p.reveal]||[]),...(p.avoid||[])];
+  const pool=CLIPS.filter(c=>c.r===rg&&p.cats.includes(c.c)&&!c.t.some(t=>bad.includes(t)));
+  const used=new Set();
+  return p.beats.map(b=>{
+    for(const need of b.need){
+      const cand=pool.filter(c=>!used.has(c.id)&&need.every(t=>c.t.includes(t)));
+      if(cand.length){const c=cand[Math.floor(R()*cand.length)];used.add(c.id);return c}
+    }
+    let any=pool.filter(c=>!used.has(c.id)&&c.t.includes('xanh'));if(!any.length)any=pool.filter(c=>!used.has(c.id));
+    const c=any[Math.floor(R()*any.length)];if(c)used.add(c.id);return c;
+  });
+}
+const STEPS=n=>['Tải các clip ở mục 1 về điện thoại.','Quay 1 video ngắn theo lời thoại gợi ý ở mục 2.',`Vào TikTok, nhấn dấu "+", chọn ${n} video vừa tải ở mục 1.`,'Chọn Chỉnh sửa → "Lớp phủ" → tải lên video quay ở bước 2 → "Tách nền" → sắp xếp vị trí cho phù hợp trên video.','Dán caption ở mục 4, đăng video, ghim bình luận, rồi nộp link ở mục 6.'];
+
+function render(){
+  const rg=$('#rg').value,shop=$('#shop').value.trim(),pg=$('#pg').value.trim(),ma=$('#ma').value.trim(),p=POSTS[+$('#ps').value];
+  if(!shop||!pg||!ma){$('#err').textContent='Bạn điền đủ tên shop, mã nhân viên và tên mình nha.';$('#err').hidden=false;return false}
+  $('#err').hidden=true;
+  for(const k of ['rg','shop','pg','ma'])store.set('pgkb_'+k,$('#'+k).value);
+  const R=rng(hash([rg,slug(shop).toLowerCase(),slug(pg).toLowerCase(),p.id,salt].join('|')));
+  const pk=a=>a[Math.floor(R()*a.length)];
+  const op=pk(REGIONS[rg].op),fill=s=>s.replace('{op}',op).replace('{shop}',shop);
+  const hook=pk(p.hooks),cta=pk(p.ctas),clips=pickClips(p,rg,R);
+  const beats=p.beats.map((b,i)=>({say:pk(b.say),text:pk(b.text),act:b.act,clip:clips[i]}));
+  const cname=c=>c?`clip ${c.c}-${c.f.replace('.mp4','')}`:'clip màu xanh bất kỳ';
+  const sc=[];let t=0;const add=(d,o)=>{sc.push({...o,t0:t,t1:t+d});t+=d};
+  add(3,{see:`Bạn nhìn thẳng camera, nền là ${cname(beats[0].clip)}`,say:fill(hook.say),txt:hook.text});
+  beats.forEach(b=>add(3,{see:`Nền: ${cname(b.clip)}. Bạn ${b.act}`,say:b.say,txt:b.text}));
+  add(3,{see:'Giữ nền cũ, bạn nhìn thẳng camera, cười',say:cta.say,txt:cta.text});
+  const rv=REVEAL[p.reveal];
+  const cap=fill(pk(p.captions))+'\n\n'+rv.tags+' #'+slug(shop);
+  const pin=pk(p.pins);
+  const reply='Shop sẽ báo ngay khi có thông tin chính thức, bạn bấm theo dõi để không bỏ lỡ nha!';
+  const sceneTxt=sc.map((s,i)=>`Cảnh ${i+1} (${s.t0}–${s.t1}s): Hình: ${s.see}. Lời thoại: "${s.say}". Chữ trên màn hình: "${s.txt}".`).join('\n');
+  const prompt=`Bạn là biên kịch video TikTok. Hãy viết kịch bản chi tiết từng cảnh (góc máy, động tác, lời thoại, chữ trên màn hình, hiệu ứng chuyển cảnh) cho video dọc 9:16 dài khoảng ${t} giây.\n\nNgười quay: ${pg}, nhân viên tại shop ${shop} (${REGIONS[rg].name}). Người quay xuất hiện trước camera, dùng hiệu ứng Lớp phủ + Tách nền của TikTok: các clip có sẵn ghép làm nền, video PG quay riêng đặt lên trên.\nChủ đề: ${p.pillar} · ${p.angle}. Nhạc nền: ${p.music}.\nKhung kịch bản có sẵn (giữ ý chính, có thể viết tự nhiên hơn):\n${sceneTxt}\n\nQuy tắc bắt buộc:\n- ${rv.rule}\n${RULES.map(r=>'- '+r).join('\n')}\n- Giọng văn thân thiện, tự nhiên như người bán hàng nói chuyện với khách quen. Câu ngắn, dễ nói.\n- Không thêm thông tin nào về sản phẩm ngoài khung kịch bản ở trên.\n\nTrả lời bằng bảng: Cảnh | Thời gian | Hình ảnh | Lời thoại | Chữ trên màn hình.`;
+  const uniq=[...new Map(beats.filter(b=>b.clip).map(b=>[b.clip.id,b.clip])).values()];
+  const link=LINKS[rg];
+  last={rg,shop,pg,ma,p};
+  $('#out').innerHTML=`
+  <div class="slate">
+    <div class="hd"><div><small>${p.date} (${p.dow}) · ${esc(p.gd)} · ${esc(p.pillar)}</small><h2>${esc(p.angle)}</h2></div><span class="chip">${esc(rv.label)}</span></div>
+    <div class="meta"><div><small>Shop</small>${esc(shop)}</div><div><small>Nhân viên</small>${esc(pg)} · ${esc(ma)}</div><div><small>Vùng</small>${esc(REGIONS[rg].name)}</div></div>
+  </div>
+  
+  <div class="sec"><h3><i>1</i>Tải các clip này</h3>
+    <div class="clips">${uniq.map(c=>`<div class="clip"><img src="${c.img}" alt=""><div><b>${esc(c.d)}</b><code>${esc(REGIONS[rg].name)} › ${esc(CATS[c.c])} › ${c.f} · ${c.s}s</code>${c.url?`<a class="dl" href="${esc(c.url)}" target="_blank" rel="noopener">Mở clip để tải</a>`:''}</div></div>`).join('')}</div>
+    <p class="hint">Bấm "Mở clip để tải", rồi bấm nút tải xuống của Google Drive.${link?` Hoặc <a href="${esc(link)}" target="_blank" rel="noopener">mở cả folder clip của vùng</a>.`:''}</p>
+  </div>
+  <div class="sec"><h3><i>2</i>Kịch bản từng cảnh</h3>
+    <ol class="scenes">${sc.map((s,i)=>`<li><div class="t">${s.t0}–${s.t1}s<small>Cảnh ${i+1}</small></div><div>
+      <div class="row"><em>Hình</em><span>${esc(s.see)}</span></div>
+      <div class="row"><em>Nói</em><span class="say">"${esc(s.say)}"</span></div>
+      <div class="row"><em>Chữ</em><span class="txt">${esc(s.txt)}</span></div></div></li>`).join('')}</ol>
+    <p class="hint">Nhạc gợi ý: ${esc(p.music)}. Tổng khoảng ${t} giây.</p>
+    <button class="reshuf" id="rs" type="button">↻ Đổi phương án khác</button>
+  </div>
+  <div class="sec"><h3><i>3</i>Cách quay</h3><div class="vids"><figure><video style="aspect-ratio:720/1884" src="media/huong-dan.mp4" poster="media/huong-dan.jpg" controls playsinline preload="none"></video><figcaption>Video hướng dẫn<small>Từ lúc điền web đến khi đăng TikTok</small></figcaption></figure><figure><video style="aspect-ratio:480/848" src="media/video-mau.mp4" poster="media/video-mau.jpg" controls playsinline preload="none"></video><figcaption>Video mẫu đã hoàn chỉnh<small>Kết quả sau khi làm theo các bước</small></figcaption></figure></div><ol class="steps">${STEPS(uniq.length).map(s=>`<li><span>${esc(s)}</span></li>`).join('')}</ol></div>
+  <div class="sec"><h3><i>4</i>Đăng bài</h3>
+    ${box('Caption + hashtag',cap)}${box('Bình luận để ghim',pin)}${box('Khi khách hỏi giá, ngày bán',reply)}
+  </div>
+  <div class="sec"><h3><i>5</i>Muốn làm kỹ hơn với AI</h3>
+    <p class="hint" style="margin:0 0 6px">Copy đoạn dưới, dán vào ChatGPT, Gemini hoặc Claude để được kịch bản chi tiết hơn. Prompt đã có sẵn các quy tắc.</p>
+    ${box('Prompt cho AI',prompt)}
+  </div>
+  <div class="sec"><h3><i>6</i>Nộp link video</h3>
+    <div class="submit">
+      <label>Link video TikTok đã đăng<input id="vl" type="url" inputmode="url" placeholder="https://www.tiktok.com/@..."></label>
+      <div class="acts"><button class="btn" id="cp" type="button">Nộp video</button></div>
+      <p class="ok" id="okm" hidden></p><div class="line" id="ln" hidden></div>
+    </div>
+  </div>
+  <p class="foot">Kịch bản được trộn theo tên shop, nên mỗi shop nhận một phiên bản khác nhau. Lịch 15–31/12.</p>`;
+  $('#out').hidden=false;
+  $('#rs').onclick=()=>{salt++;render();$('#out').scrollIntoView({behavior:'smooth'})};
+  $('#cp').onclick=async()=>{
+    const v=$('#vl').value.trim(),m=$('#okm');
+    if(!/^https?:\/\//i.test(v)){m.hidden=false;m.style.color='#C0392B';m.textContent='Bạn dán link video (bắt đầu bằng https://) trước nha.';return}
+    const d=new Date(),day=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
+    const clean=x=>String(x).replace(/\|/g,'/').replace(/\s+/g,' ').trim();
+    const line=[day,ma,pg,shop,REGIONS[rg].name,`Bài ${p.id} · ${p.date} · ${p.angle}`,v].map(clean).join(' | ');
+    m.hidden=false;m.style.color='';
+    const ln=$('#ln');ln.textContent=line;ln.hidden=false;
+    try{await navigator.clipboard.writeText(line);m.textContent='Đã copy dòng dưới.'}
+    catch(_){m.textContent='Máy chặn copy tự động: bấm giữ vào dòng dưới để chọn và copy.';const r=document.createRange();r.selectNodeContents(ln);const s=getSelection();s.removeAllRanges();s.addRange(r)}
+  };
+  return true;
+}
+function box(h,txt){return `<div class="copy"><div class="h">${esc(h)}<button type="button" data-c>Copy</button></div><pre>${esc(txt)}</pre></div>`}
+$('#out').addEventListener('click',async e=>{const b=e.target.closest('[data-c]');if(!b)return;const pre=b.closest('.copy').querySelector('pre');
+  try{await navigator.clipboard.writeText(pre.textContent);b.textContent='Đã copy'}catch(_){const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Bấm giữ để copy'}
+  setTimeout(()=>b.textContent='Copy',2000)});
+$('#f').addEventListener('submit',e=>{e.preventDefault();salt=0;if(!CLIPS.length){$('#err').textContent='Đang tải danh sách clip, thử lại sau vài giây.';$('#err').hidden=false;return}if(render())$('#out').scrollIntoView({behavior:'smooth'})});
+fetch('clips.json').then(r=>r.json()).then(d=>{CLIPS=d}).catch(()=>{$('#err').textContent='Không tải được danh sách clip. Tải lại trang giúp mình nha.';$('#err').hidden=false});
+}
+</script>
+</body>
+</html>
