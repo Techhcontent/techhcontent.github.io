@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Content Reup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F6FAFF;--ink:#15284A;--blue:#4F7FD6;--deep:#2C57A8;--ice1:#EAF2FE;--ice2:#CFE0FA;--ice3:#9DC0F2;--muted:#5A6B88;--ok:#1E8449;--card:#fff}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
+header{background:linear-gradient(160deg,#B9D3F7 0%,#8DB6EE 45%,#5C8BDC 100%);padding:28px 18px 70px;position:relative;overflow:hidden}
+header .in{max-width:760px;margin:0 auto;position:relative;z-index:1}
+header .tag{display:inline-block;background:rgba(255,255,255,.35);color:#fff;font-weight:700;font-size:12px;padding:5px 12px;border-radius:99px;letter-spacing:.4px}
+header h1{color:#fff;font-size:clamp(30px,7vw,44px);line-height:1.1;margin:12px 0 8px;font-weight:800;text-shadow:0 2px 12px rgba(21,40,74,.18)}
+header p{color:#F2F7FF;margin:0;font-size:15px;line-height:1.5;max-width:560px}
+header svg{position:absolute;right:-20px;top:10px;width:180px;opacity:.18}
+main{max-width:760px;margin:-46px auto 0;padding:0 14px 40px;position:relative;z-index:2}
+.panel{background:#fff;border-radius:20px;box-shadow:0 10px 30px rgba(44,87,168,.14);padding:18px}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.steps li{background:var(--ice1);border-radius:14px;padding:12px 10px;font-size:13px;line-height:1.4;font-weight:500}
+.steps b{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:9px;background:linear-gradient(140deg,var(--blue),var(--deep));color:#fff;font-size:13px;margin-bottom:6px}
+.note{margin:12px 0 0;font-size:13px;color:var(--muted);line-height:1.5}
+.note strong{color:var(--ink)}
+h2{font-size:20px;margin:26px 2px 10px;display:flex;align-items:center;gap:10px}
+h2 i{font-style:normal;display:flex;align-items:center;justify-content:center;min-width:34px;height:34px;padding:0 8px;border-radius:11px;background:linear-gradient(140deg,var(--blue),var(--deep));color:#fff;font-size:15px;box-shadow:0 4px 12px rgba(44,87,168,.3)}
+.days{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.day{flex:0 0 auto;border:1.5px solid var(--ice2);background:#fff;color:var(--ink);border-radius:14px;padding:8px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-align:center;line-height:1.25}
+.day small{display:block;font-weight:500;color:var(--muted);font-size:11px}
+.day.on{background:linear-gradient(140deg,var(--blue),var(--deep));border-color:transparent;color:#fff}
+.day.on small{color:#DDE8FB}
+.day.today:not(.on){border-color:var(--blue)}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 12px}
+.chip{border:1px solid var(--ice2);background:var(--ice1);color:var(--deep);border-radius:99px;padding:6px 11px;font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.chip.on{background:var(--deep);color:#fff;border-color:var(--deep)}
+.list{display:grid;gap:14px}
+.card{background:var(--card);border-radius:18px;box-shadow:0 6px 20px rgba(44,87,168,.10);border:1px solid var(--ice1);overflow:hidden;display:grid;grid-template-columns:150px minmax(0,1fr)}
+.thumb{background:#0d1a33;position:relative;min-height:220px}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.thumb .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9DC0F2;font-size:12px;text-align:center;padding:8px}
+.thumb .no{position:absolute;left:8px;top:8px;background:rgba(255,255,255,.92);color:var(--deep);font-weight:800;font-size:12px;border-radius:8px;padding:3px 8px}
+.body{padding:14px 14px 14px 16px;min-width:0}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:6px}
+.meta span{font-size:11px;font-weight:700;border-radius:99px;padding:3px 9px;background:var(--ice1);color:var(--deep)}
+.meta .d{background:#FFF1E6;color:#B4541A}
+.sum{font-size:14px;line-height:1.5;margin:0 0 10px;color:var(--ink)}
+.box{background:var(--bg);border:1px dashed var(--ice3);border-radius:12px;padding:10px 12px;margin:0 0 8px}
+.box .h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.box p{margin:0;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.box .tags{color:var(--deep);font-weight:700}
+.mini{border:0;background:var(--ice2);color:var(--deep);font:inherit;font-size:12px;font-weight:700;border-radius:8px;padding:5px 10px;cursor:pointer}
+.mini.done{background:#DDF3E6;color:var(--ok)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{flex:1 1 150px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;border:0;cursor:pointer;font:inherit;font-weight:700;font-size:14px;border-radius:12px;padding:11px 14px;background:linear-gradient(140deg,var(--blue),var(--deep));color:#fff;box-shadow:0 4px 12px rgba(44,87,168,.25)}
+.btn.alt{background:#fff;color:var(--deep);border:1.5px solid var(--ice2);box-shadow:none}
+.btn.done{background:var(--ok)}
+.empty{background:#fff;border-radius:16px;padding:22px;text-align:center;color:var(--muted)}
+footer{max-width:760px;margin:0 auto;padding:0 18px 30px;color:var(--muted);font-size:12px;line-height:1.5}
+@media (max-width:640px){
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .card{grid-template-columns:minmax(0,1fr)}
+  .thumb{min-height:0;aspect-ratio:16/10}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="in">
+    <span class="tag">Dành cho Trainer · 15–31/12</span>
+    <h1>Content Reup</h1>
+    <p>Mỗi ngày có sẵn video, caption và hashtag. Chọn ngày, tải video, copy caption rồi đăng lên TikTok.</p>
+  </div>
+  <svg viewBox="0 0 200 200" aria-hidden="true"><path fill="#fff" d="M40 70 L60 20 L90 60 L110 60 L140 20 L160 70 C175 95 175 140 150 165 C130 185 70 185 50 165 C25 140 25 95 40 70Z"/></svg>
+</header>
+<main>
+  <section class="panel">
+    <ol class="steps">
+      <li><b>1</b>Chọn ngày đăng bên dưới</li>
+      <li><b>2</b>Bấm "Tải video" để lưu về máy</li>
+      <li><b>3</b>Đăng TikTok, giữ nguyên video gốc</li>
+      <li><b>4</b>Bấm "Copy caption + hashtag", dán vào bài đăng</li>
+    </ol>
+    <p class="note"><strong>Lưu ý:</strong> không cắt, không chỉnh hay che chữ trong video gốc. Giữ đủ 3 hashtag bắt buộc <strong>#OPPORENO17 #ColorOS17 #R17T_(số bài)</strong>. Chỉ dùng nhạc được phép trên TikTok.</p>
+  </section>
+
+  <h2><i>📅</i>Chọn ngày đăng</h2>
+  <div class="days" id="days"></div>
+  <div class="filters" id="cats"></div>
+  <div class="list" id="list"></div>
+</main>
+<footer>Ngày nào có 2 video thì đăng cả 2, cách nhau vài tiếng. Video dự phòng chỉ dùng khi được báo.</footer>
+<script src="data.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const V=window.VIDEOS, CATS=window.CATS;
+const dates=[...new Set(V.filter(v=>v.date!=='Dự phòng').map(v=>v.date))];
+const ALL='Tất cả', BK='Dự phòng';
+const now=new Date(), todayKey=String(now.getDate()).padStart(2,'0')+'/'+String(now.getMonth()+1).padStart(2,'0');
+const todayIdx=dates.findIndex(d=>d.startsWith(todayKey));
+let day=todayIdx>=0?dates[todayIdx]:(now<new Date(2026,11,15)?dates[0]:ALL), cat='';
+
+function renderDays(){
+  const items=[ALL,...dates,BK];
+  $('#days').innerHTML=items.map(d=>{
+    const n=d===ALL?V.filter(v=>v.date!==BK).length:V.filter(v=>v.date===d).length;
+    const [dd,dw]=d.includes('(')?[d.split(' ')[0],d.match(/\((.*)\)/)[1]]:[d,''];
+    const t=todayIdx>=0&&d===dates[todayIdx];
+    return `<button class="day${d===day?' on':''}${t?' today':''}" data-d="${esc(d)}">${esc(dd)}<small>${t?'Hôm nay':(dw||n+' video')}</small></button>`}).join('');
+  const on=$('#days .on'); if(on) on.scrollIntoView({inline:'center',block:'nearest'});
+}
+function renderCats(){
+  const pool=V.filter(v=>day===ALL?v.date!==BK:v.date===day);
+  const cs=[...new Set(pool.map(v=>v.c))];
+  $('#cats').innerHTML=(day===ALL||day===BK)&&cs.length>1?['',...cs].map(c=>`<button class="chip${c===cat?' on':''}" data-c="${c}">${c?esc(CATS[c]):'Tất cả nhóm'}</button>`).join(''):'';
+}
+function renderList(){
+  const list=V.filter(v=>(day===ALL?v.date!==BK:v.date===day)&&(!cat||v.c===cat));
+  $('#list').innerHTML=list.length?list.map(v=>`
+  <article class="card">
+    <div class="thumb"><div class="ph">Đang tải ảnh…</div><img loading="lazy" alt="" src="https://drive.google.com/thumbnail?id=${v.id}&sz=w480" onerror="const t=this.parentNode;this.remove();t.querySelector('.ph').textContent='Bấm Xem video để xem trước'"><span class="no">Bài ${v.stt}</span></div>
+    <div class="body">
+      <div class="meta"><span class="d">${esc(v.date)}</span><span>${esc(CATS[v.c])}</span></div>
+      <p class="sum">${esc(v.sum)}</p>
+      <div class="box"><div class="h">Caption<button class="mini" data-copy="cap" data-i="${v.stt}">Copy</button></div><p>${esc(v.cap)}</p></div>
+      <div class="box"><div class="h">Hashtag bắt buộc<button class="mini" data-copy="tags" data-i="${v.stt}">Copy</button></div><p class="tags">${esc(v.tags)}</p></div>
+      <div class="acts">
+        <button class="btn" data-copy="all" data-i="${v.stt}">Copy caption + hashtag</button>
+        <a class="btn alt" href="https://drive.google.com/uc?export=download&id=${v.id}" target="_blank" rel="noopener">⬇ Tải video</a>
+        <a class="btn alt" href="https://drive.google.com/file/d/${v.id}/view" target="_blank" rel="noopener">▶ Xem video</a>
+      </div>
+    </div>
+  </article>`).join(''):'<div class="empty">Không có video cho lựa chọn này.</div>';
+}
+function render(){renderDays();renderCats();renderList()}
+async function copy(t){
+  try{await navigator.clipboard.writeText(t);return true}catch(_){
+    const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+    let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok}
+}
+document.addEventListener('click',async e=>{
+  const d=e.target.closest('[data-d]'); if(d){day=d.dataset.d;cat='';render();return}
+  const c=e.target.closest('[data-c]'); if(c){cat=c.dataset.c;renderCats();renderList();return}
+  const b=e.target.closest('[data-copy]'); if(!b)return;
+  const v=V.find(x=>x.stt==b.dataset.i), k=b.dataset.copy;
+  const t=k==='cap'?v.cap:k==='tags'?v.tags:v.cap+'\n\n'+v.tags;
+  const ok=await copy(t); const old=b.textContent;
+  b.textContent=ok?'✓ Đã copy':'Bấm giữ để copy'; b.classList.add('done');
+  setTimeout(()=>{b.textContent=old;b.classList.remove('done')},1800);
+});
+render();
+</script>
+</body>
+</html>
