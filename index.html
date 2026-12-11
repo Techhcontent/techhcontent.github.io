@@ -56,7 +56,10 @@ a{color:var(--deep)}
 <main class="wrap">
 <form class="form" id="f" autocomplete="on">
   <div class="two">
+    <label>Tỉnh<select id="tinh"></select></label>
     <label>Vùng<select id="rg"></select></label>
+  </div>
+  <div class="one">
     <label>Bài đăng<select id="ps"></select></label>
   </div>
   <div class="three">
@@ -124,6 +127,8 @@ ol.steps li::before{content:counter(s);display:grid;place-items:center;width:26p
 .acts{display:flex;flex-wrap:wrap;gap:10px}
 .acts .btn{min-height:46px;padding:10px 16px;font-size:15px}
 .briefbox pre{max-height:240px;overflow:auto}
+.one{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.one-vid{grid-template-columns:minmax(0,1fr);max-width:280px;margin-left:auto;margin-right:auto}
 .aiacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.aiacts .btn{flex:1 1 200px}
 .acts .btn.alt{background:#fff;color:var(--deep);border:1.5px solid var(--ice3)}
 .ok{color:#1E7A46;font-weight:700;font-size:14px;margin:0}
@@ -142,7 +147,9 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 
 $('#rg').innerHTML=Object.entries(REGIONS).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join('');
 $('#ps').innerHTML=[...new Set(POSTS.map(p=>p.gd))].map(g=>`<optgroup label="${esc(g)}">${POSTS.map((p,i)=>p.gd===g?`<option value="${i}">${p.date} (${p.dow}) · ${esc(p.angle)}</option>`:'').join('')}</optgroup>`).join('');
-for(const k of ['rg','shop','pg','ma']){const v=store.get('pgkb_'+k);if(v)$('#'+k).value=v}
+const TINH=['HCMC 4','HCMC','THANH HÓA','VIỆT TRÌ','NHA TRANG','VINH','AN GIANG','HÀ NỘI','ĐỒNG THÁP','KIÊN GIANG','HCMC 3','BÌNH PHƯỚC','LONG AN','QUẢNG NINH','TÂY NGUYÊN','HCMC 1','CẦN THƠ','VĨNH LONG','HUẾ','ĐỒNG NAI','LÀO CAI','VŨNG TÀU','ĐÀ NẴNG','BÌNH DƯƠNG','CÀ MAU','TIỀN GIANG','BẮC NINH','BÌNH ĐỊNH','HCMC 5'].sort((a,b)=>a.localeCompare(b,'vi',{numeric:true,sensitivity:'base'}));
+$('#tinh').innerHTML='<option value="">Chọn tỉnh</option>'+TINH.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');
+for(const k of ['tinh','rg','shop','pg','ma']){const v=store.get('pgkb_'+k);if(v)$('#'+k).value=v}
 const now=new Date(),dd=String(now.getDate()).padStart(2,'0')+'/'+String(now.getMonth()+1).padStart(2,'0');
 const ti=POSTS.findIndex(p=>p.date===dd);if(ti>=0)$('#ps').value=ti;
 
@@ -232,10 +239,10 @@ NẾU KHÔNG XUẤT ĐƯỢC FILE VIDEO, hãy trả về:
 (c) Hướng dẫn từng bước làm lại trong CapCut trên điện thoại.`;
 }
 function render(){
-  const rg=$('#rg').value,shop=$('#shop').value.trim(),pg=$('#pg').value.trim(),ma=$('#ma').value.trim(),p=POSTS[+$('#ps').value];
-  if(!shop||!pg||!ma){$('#err').textContent='Bạn điền đủ tên shop, mã nhân viên và tên mình nha.';$('#err').hidden=false;return false}
+  const tinh=$('#tinh').value,rg=$('#rg').value,shop=$('#shop').value.trim(),pg=$('#pg').value.trim(),ma=$('#ma').value.trim(),p=POSTS[+$('#ps').value];
+  if(!tinh||!shop||!pg||!ma){$('#err').textContent='Bạn chọn tỉnh và điền đủ tên shop, mã nhân viên, tên mình nha.';$('#err').hidden=false;return false}
   $('#err').hidden=true;
-  for(const k of ['rg','shop','pg','ma'])store.set('pgkb_'+k,$('#'+k).value);
+  for(const k of ['tinh','rg','shop','pg','ma'])store.set('pgkb_'+k,$('#'+k).value);
   const R=rng(hash([rg,slug(shop).toLowerCase(),slug(pg).toLowerCase(),p.id,salt].join('|')));
   const pk=a=>a[Math.floor(R()*a.length)];
   const op=pk(REGIONS[rg].op),fill=s=>s.replace('{op}',op).replace('{shop}',shop);
@@ -255,11 +262,11 @@ function render(){
   const uniq=[...new Map(beats.filter(b=>b.clip).map(b=>[b.clip.id,b.clip])).values()];
   const brief=aiBrief({sc,beats,uniq,rv,t});
   const link=LINKS[rg];
-  last={rg,shop,pg,ma,p};
+  last={tinh,rg,shop,pg,ma,p};
   $('#out').innerHTML=`
   <div class="slate">
     <div class="hd"><div><small>${p.date} (${p.dow}) · ${esc(p.gd)} · ${esc(p.pillar)}</small><h2>${esc(p.angle)}</h2></div><span class="chip">${esc(rv.label)}</span></div>
-    <div class="meta"><div><small>Shop</small>${esc(shop)}</div><div><small>Nhân viên</small>${esc(pg)} · ${esc(ma)}</div><div><small>Vùng</small>${esc(REGIONS[rg].name)}</div></div>
+    <div class="meta"><div><small>Shop</small>${esc(shop)}</div><div><small>Nhân viên</small>${esc(pg)} · ${esc(ma)}</div><div><small>Tỉnh · Vùng</small>${esc(tinh)} · ${esc(REGIONS[rg].name)}</div></div>
   </div>
   
   <div class="sec"><h3><i>1</i>Tải các clip này</h3>
@@ -277,16 +284,17 @@ function render(){
   <div class="sec"><h3><i>3a</i>Cách quay + đăng clip cơ bản</h3><div class="vids"><figure><video style="aspect-ratio:720/1884" src="media/huong-dan.mp4" poster="media/huong-dan.jpg" controls playsinline preload="none"></video><figcaption>Video hướng dẫn<small>Từ lúc điền web đến khi đăng TikTok</small></figcaption></figure><figure><video style="aspect-ratio:480/848" src="media/video-mau.mp4" poster="media/video-mau.jpg" controls playsinline preload="none"></video><figcaption>Video mẫu đã hoàn chỉnh<small>Kết quả sau khi làm theo các bước</small></figcaption></figure></div><ol class="steps">${STEPS(uniq.length).map(s=>`<li><span>${esc(s)}</span></li>`).join('')}</ol></div>
   <div class="sec"><h3><i>3b</i>Cách quay + dùng AI chỉnh sửa</h3>
     <p class="hint" style="margin:0 0 8px">Muốn video có phụ đề, tiêu đề, chia khung đẹp hơn? Nhờ AI dựng giúp:</p>
-    <ol class="steps"><li><span>Tải ${uniq.length} clip ở mục 1 và quay video của bạn theo lời thoại mục 2: quay dọc, nói liền một mạch, đứng chỗ sáng.</span></li><li><span>Bấm nút bên dưới: brief được copy sẵn và ChatGPT hoặc Gemini mở ra.</span></li><li><span>Đính kèm ${uniq.length+1} video theo thứ tự: video bạn quay trước, rồi clip 1, 2, 3 ở mục 1. Dán brief vào, bấm gửi.</span></li><li><span>Tải video AI làm xong, xem kỹ: đúng chiều dọc, chữ đủ dấu, hình máy không bị vẽ lại. Lỗi thì nhắn AI sửa tiếp.</span></li><li><span>Đăng TikTok với caption mục 4, ghim bình luận, rồi nộp link ở mục 6.</span></li></ol>
+    <div class="vids one-vid"><figure><video style="aspect-ratio:9/16" src="media/video-ai.mp4" poster="media/video-ai.jpg" controls playsinline preload="none"></video><figcaption>Video mẫu do AI dựng<small>Kết quả khi làm theo cách 3b</small></figcaption></figure></div>
+    <ol class="steps"><li><span>Tải ${uniq.length} clip ở mục 1 và quay video của bạn theo lời thoại mục 2: quay dọc, nói liền một mạch, đứng chỗ sáng.</span></li><li><span>Bấm nút bên dưới: brief được copy sẵn và ChatGPT mở ra.</span></li><li><span>Đính kèm ${uniq.length+1} video theo thứ tự: video bạn quay trước, rồi clip 1, 2, 3 ở mục 1. Dán brief vào, bấm gửi.</span></li><li><span>Tải video AI làm xong, xem kỹ: đúng chiều dọc, chữ đủ dấu, hình máy không bị vẽ lại. Lỗi thì nhắn AI sửa tiếp.</span></li><li><span>Đăng TikTok với caption mục 4, ghim bình luận, rồi nộp link ở mục 6.</span></li></ol>
     <div class="briefbox">${box('Brief cho AI dựng video',brief)}</div>
-    <div class="acts aiacts"><a class="btn" data-ai href="https://chatgpt.com/" target="_blank" rel="noopener">Copy brief &amp; mở ChatGPT</a><a class="btn alt" data-ai href="https://gemini.google.com/app" target="_blank" rel="noopener">Copy brief &amp; mở Gemini</a></div>
+    <div class="acts aiacts"><a class="btn" data-ai href="https://chatgpt.com/" target="_blank" rel="noopener">Copy brief &amp; mở ChatGPT</a></div>
     <p class="ok" id="aiok" hidden>Đã copy brief. Dán vào ô chat (bấm giữ → Dán).</p>
-    <p class="hint" style="margin:6px 0 0">AI bản miễn phí có giới hạn số file mỗi ngày. Nếu bị báo hết lượt, thử AI còn lại hoặc làm theo cách 3a.</p>
+    <p class="hint" style="margin:6px 0 0">ChatGPT bản miễn phí có giới hạn số file mỗi ngày. Nếu bị báo hết lượt, đợi hôm sau hoặc làm theo cách 3a.</p>
   </div>
   <div class="sec"><h3><i>4</i>Đăng bài</h3>
     ${box('Caption + hashtag',cap)}${box('Bình luận để ghim',pin)}${box('Khi khách hỏi giá, ngày bán',reply)}
   </div>
-  <div class="sec"><h3><i>5</i>Muốn làm kỹ hơn với AI</h3>
+  <div class="sec"><h3><i>5</i>Muốn làm kỹ kịch bản thoại hơn với AI</h3>
     <p class="hint" style="margin:0 0 6px">Copy đoạn dưới, dán vào ChatGPT, Gemini hoặc Claude để được kịch bản chi tiết hơn. Prompt đã có sẵn các quy tắc.</p>
     ${box('Prompt cho AI',prompt)}
   </div>
@@ -305,7 +313,7 @@ function render(){
     if(!/^https?:\/\//i.test(v)){m.hidden=false;m.style.color='#C0392B';m.textContent='Bạn dán link video (bắt đầu bằng https://) trước nha.';return}
     const d=new Date(),day=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
     const clean=x=>String(x).replace(/\|/g,'/').replace(/\s+/g,' ').trim();
-    const line=[day,ma,pg,shop,REGIONS[rg].name,`Bài ${p.id} · ${p.date} · ${p.angle}`,v].map(clean).join(' | ');
+    const line=[day,ma,pg,shop,tinh,REGIONS[rg].name,`Bài ${p.id} · ${p.date} · ${p.angle}`,v].map(clean).join(' | ');
     m.hidden=false;m.style.color='';
     const ln=$('#ln');ln.textContent=line;ln.hidden=false;
     try{await navigator.clipboard.writeText(line);m.textContent='Đã copy dòng dưới.'}
