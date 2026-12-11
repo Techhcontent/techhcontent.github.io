@@ -247,7 +247,7 @@ function render(){
   const R=rng(hash([rg,slug(shop).toLowerCase(),slug(pg).toLowerCase(),p.id,salt].join('|')));
   const pk=a=>a[Math.floor(R()*a.length)];
   const op=pk(REGIONS[rg].op),fill=s=>s.replace('{op}',op).replace('{shop}',shop);
-  const hook=pk(p.hooks),cta=pk(p.ctas),clips=pickClips(p,rg,R);
+  const hook=pk(p.hooks),cta=pk(p.ctas),clips=pickClips(p,rg,rng(hash([rg,p.id,'clips'].join('|'))));
   const beats=p.beats.map((b,i)=>({say:pk(b.say),text:pk(b.text),act:b.act,clip:clips[i]}));
   const cname=c=>c?`clip ${c.c}-${c.f.replace('.mp4','')}`:'clip màu xanh bất kỳ';
   const sc=[];let t=0;const add=(d,o)=>{sc.push({...o,t0:t,t1:t+d});t+=d};
