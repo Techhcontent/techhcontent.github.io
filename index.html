@@ -247,7 +247,7 @@ function render(){
   const R=rng(hash([rg,slug(shop).toLowerCase(),slug(pg).toLowerCase(),p.id,salt].join('|')));
   const pk=a=>a[Math.floor(R()*a.length)];
   const op=pk(REGIONS[rg].op),fill=s=>s.replace('{op}',op).replace('{shop}',shop);
-  const hook=pk(p.hooks),cta=pk(p.ctas),clips=pickClips(p,rg,rng(hash([rg,p.id,'clips'].join('|'))));
+  const hook=pk(p.hooks),cta=pk(p.ctas),clips=pickClips(p,rg,R);
   const beats=p.beats.map((b,i)=>({say:pk(b.say),text:pk(b.text),act:b.act,clip:clips[i]}));
   const cname=c=>c?`clip ${c.c}-${c.f.replace('.mp4','')}`:'clip màu xanh bất kỳ';
   const sc=[];let t=0;const add=(d,o)=>{sc.push({...o,t0:t,t1:t+d});t+=d};
@@ -255,7 +255,7 @@ function render(){
   beats.forEach(b=>add(3,{see:`Nền: ${cname(b.clip)}. Bạn ${b.act}`,say:b.say,txt:b.text}));
   add(3,{see:'Giữ nền cũ, bạn nhìn thẳng camera, cười',say:cta.say,txt:cta.text});
   const rv=REVEAL[p.reveal];
-  const cap=fill(pk(p.captions))+'\n\n'+rv.tags+' #'+slug(shop);
+  const cap=fill(pk(p.captions))+'\n\n#OPPORENO17 #ColorOS17 #R17P_'+p.id;
   const pin=pk(p.pins);
   const reply='Shop sẽ báo ngay khi có thông tin chính thức, bạn bấm theo dõi để không bỏ lỡ nha!';
   const sceneTxt=sc.map((s,i)=>`Cảnh ${i+1} (${s.t0}–${s.t1}s): Hình: ${s.see}. Lời thoại: "${s.say}". Chữ trên màn hình: "${s.txt}".`).join('\n');
@@ -282,16 +282,16 @@ function render(){
     <p class="hint">Nhạc gợi ý: ${esc(p.music)}. Tổng khoảng ${t} giây.</p>
     <button class="reshuf" id="rs" type="button">↻ Đổi phương án khác</button>
   </div>
-  <div class="sec"><h3><i>3a</i>Cách quay + đăng clip cơ bản</h3><div class="vids"><figure><video style="aspect-ratio:720/1884" src="media/huong-dan.mp4" poster="media/huong-dan.jpg" controls playsinline preload="none"></video><figcaption>Video hướng dẫn<small>Từ lúc điền web đến khi đăng TikTok</small></figcaption></figure><figure><video style="aspect-ratio:480/848" src="media/video-mau.mp4" poster="media/video-mau.jpg" controls playsinline preload="none"></video><figcaption>Video mẫu đã hoàn chỉnh<small>Kết quả sau khi làm theo các bước</small></figcaption></figure></div><ol class="steps">${STEPS(uniq.length).map(s=>`<li><span>${esc(s)}</span></li>`).join('')}</ol></div>
-  <div class="sec"><h3><i>3b</i>Cách quay + dùng AI chỉnh sửa</h3>
+  <div class="sec"><h3><i>3a</i>Cách quay + dùng AI chỉnh sửa</h3>
     <p class="hint" style="margin:0 0 8px">Muốn video có phụ đề, tiêu đề, chia khung đẹp hơn? Nhờ AI dựng giúp:</p>
-    <div class="vids one-vid"><figure><video style="aspect-ratio:9/16" src="media/video-ai.mp4" poster="media/video-ai.jpg" controls playsinline preload="none"></video><figcaption>Video mẫu do AI dựng<small>Kết quả khi làm theo cách 3b</small></figcaption></figure></div>
+    <div class="vids one-vid"><figure><video style="aspect-ratio:9/16" src="media/mau-ai.mp4" poster="media/mau-ai.jpg" controls playsinline preload="none"></video><figcaption>Video mẫu do AI dựng<small>Kết quả khi làm theo cách 3a</small></figcaption></figure></div>
     <ol class="steps"><li><span>Tải ${uniq.length} clip ở mục 1 và quay video của bạn theo lời thoại mục 2: quay dọc, nói liền một mạch, đứng chỗ sáng.</span></li><li><span>Bấm nút bên dưới: brief được copy sẵn và ChatGPT mở ra.</span></li><li><span>Đính kèm ${uniq.length+1} video theo thứ tự: video bạn quay trước, rồi clip 1, 2, 3 ở mục 1. Dán brief vào, bấm gửi.</span></li><li><span>Tải video AI làm xong, xem kỹ: đúng chiều dọc, chữ đủ dấu, hình máy không bị vẽ lại. Lỗi thì nhắn AI sửa tiếp.</span></li><li><span>Đăng TikTok với caption mục 4, ghim bình luận, rồi nộp link ở mục 6.</span></li></ol>
     <div class="briefbox">${box('Brief cho AI dựng video',brief)}</div>
     <div class="acts aiacts"><a class="btn" data-ai href="https://chatgpt.com/" target="_blank" rel="noopener">Copy brief &amp; mở ChatGPT</a></div>
     <p class="ok" id="aiok" hidden>Đã copy brief. Dán vào ô chat (bấm giữ → Dán).</p>
-    <p class="hint" style="margin:6px 0 0">ChatGPT bản miễn phí có giới hạn số file mỗi ngày. Nếu bị báo hết lượt, đợi hôm sau hoặc làm theo cách 3a.</p>
+    <p class="hint" style="margin:6px 0 0">ChatGPT bản miễn phí có giới hạn số file mỗi ngày. Nếu bị báo hết lượt, đợi hôm sau hoặc làm theo cách 3b.</p>
   </div>
+  <div class="sec"><h3><i>3b</i>Cách quay + đăng clip cơ bản</h3><div class="vids"><figure><video style="aspect-ratio:720/1884" src="media/huong-dan.mp4" poster="media/huong-dan.jpg" controls playsinline preload="none"></video><figcaption>Video hướng dẫn<small>Từ lúc điền web đến khi đăng TikTok</small></figcaption></figure><figure><video style="aspect-ratio:9/16" src="media/mau-coban.mp4" poster="media/mau-coban.jpg" controls playsinline preload="none"></video><figcaption>Video mẫu đã hoàn chỉnh<small>Kết quả khi làm theo cách 3b</small></figcaption></figure></div><ol class="steps">${STEPS(uniq.length).map(s=>`<li><span>${esc(s)}</span></li>`).join('')}</ol></div>
   <div class="sec"><h3><i>4</i>Đăng bài</h3>
     ${box('Caption + hashtag',cap)}${box('Bình luận để ghim',pin)}${box('Khi khách hỏi giá, ngày bán',reply)}
   </div>
