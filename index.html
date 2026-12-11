@@ -142,6 +142,7 @@ ol.steps li::before{content:counter(s);display:grid;place-items:center;width:26p
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SUBMIT_URL='https://script.google.com/macros/s/AKfycbyGAVGNTIBMT0JrgDCmcov5iIKF2Zc2K0ndPOn6hDYsS-Dqkqg6w7pvhK-8v2XulSgY/exec';
 let CLIPS=[],salt=0,last=null;
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
@@ -300,7 +301,7 @@ function render(){
   </div>
   <div class="sec"><h3><i>6</i>Nộp link video</h3>
     <div class="submit">
-      <label>Link video TikTok đã đăng<input id="vl" type="url" inputmode="url" placeholder="https://www.tiktok.com/@..."></label>
+      <label>Link video TikTok đã đăng<input id="vl" type="url" inputmode="url" placeholder="https://www.tiktok.com/@.../video/..."></label>
       <div class="acts"><button class="btn" id="cp" type="button">Nộp video</button></div>
       <p class="ok" id="okm" hidden></p><div class="line" id="ln" hidden></div>
     </div>
@@ -309,15 +310,19 @@ function render(){
   $('#out').hidden=false;
   $('#rs').onclick=()=>{salt++;render();$('#out').scrollIntoView({behavior:'smooth'})};
   $('#cp').onclick=async()=>{
-    const v=$('#vl').value.trim(),m=$('#okm');
-    if(!/^https?:\/\//i.test(v)){m.hidden=false;m.style.color='#C0392B';m.textContent='Bạn dán link video (bắt đầu bằng https://) trước nha.';return}
-    const d=new Date(),day=String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear();
-    const clean=x=>String(x).replace(/\|/g,'/').replace(/\s+/g,' ').trim();
-    const line=[day,ma,pg,shop,tinh,REGIONS[rg].name,`Bài ${p.id} · ${p.date} · ${p.angle}`,v].map(clean).join(' | ');
-    m.hidden=false;m.style.color='';
-    const ln=$('#ln');ln.textContent=line;ln.hidden=false;
-    try{await navigator.clipboard.writeText(line);m.textContent='Đã copy dòng dưới.'}
-    catch(_){m.textContent='Máy chặn copy tự động: bấm giữ vào dòng dưới để chọn và copy.';const r=document.createRange();r.selectNodeContents(ln);const s=getSelection();s.removeAllRanges();s.addRange(r)}
+    const btn=$('#cp'),v=$('#vl').value.trim(),m=$('#okm');
+    const say=(t,c)=>{m.hidden=false;m.style.color=c||'';m.textContent=t};
+    if(!/^https?:\/\/\S*tiktok\.com\//i.test(v)){say('Bạn dán link video TikTok (bắt đầu bằng https://…tiktok.com/) nha.','#C0392B');return}
+    const data={ma,pg,shop,tinh,vung:REGIONS[rg].name,bai:`Bài ${p.id} · ${p.date} · ${p.angle}`,link:v};
+    btn.disabled=true;const old=btn.textContent;btn.textContent='Đang nộp…';$('#ln').hidden=true;
+    try{
+      const r=await fetch(SUBMIT_URL,{method:'POST',body:JSON.stringify(data)});
+      const j=await r.json();
+      if(!j.ok)throw new Error(j.err||'fail');
+      say('✓ Đã nộp link Video','#1E8449');$('#vl').value='';
+    }catch(err){
+      say('Chưa nộp được, bạn kiểm tra mạng rồi bấm lại nha.','#C0392B');
+    }finally{btn.disabled=false;btn.textContent=old}
   };
   return true;
 }
