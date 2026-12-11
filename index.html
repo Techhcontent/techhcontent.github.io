@@ -123,6 +123,8 @@ ol.steps li::before{content:counter(s);display:grid;place-items:center;width:26p
 .submit input{font-size:16px;padding:12px 14px;border:1.5px solid var(--ice2);border-radius:12px;background:#fff;min-height:48px;width:100%;color:var(--ink)}
 .acts{display:flex;flex-wrap:wrap;gap:10px}
 .acts .btn{min-height:46px;padding:10px 16px;font-size:15px}
+.briefbox pre{max-height:240px;overflow:auto}
+.aiacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.aiacts .btn{flex:1 1 200px}
 .acts .btn.alt{background:#fff;color:var(--deep);border:1.5px solid var(--ice3)}
 .ok{color:#1E7A46;font-weight:700;font-size:14px;margin:0}
 .line{background:#fff;border:1.5px dashed var(--ice3);border-radius:10px;padding:10px;font-size:14px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
@@ -164,6 +166,71 @@ function pickClips(p,rg,R){
 }
 const STEPS=n=>['Tải các clip ở mục 1 về điện thoại.','Quay 1 video ngắn theo lời thoại gợi ý ở mục 2.',`Vào TikTok, nhấn dấu "+", chọn ${n} video vừa tải ở mục 1.`,'Chọn Chỉnh sửa → "Lớp phủ" → tải lên video quay ở bước 2 → "Tách nền" → sắp xếp vị trí cho phù hợp trên video.','Dán caption ở mục 4, đăng video, ghim bình luận, rồi nộp link ở mục 6.'];
 
+const CLAB={A:'THIẾT KẾ',B:'CAMERA',C:'TRẢI NGHIỆM',D:'ĐIỂM NHẤN'};
+function split2(s){s=String(s||'').replace(/[“”"]/g,'').trim();
+  if(s.includes(':')){const [a,...b]=s.split(':');return [a.trim(),b.join(':').trim()]}
+  const w=s.split(/\s+/);if(w.length<3)return ['',s];const m=Math.ceil(w.length/2);return [w.slice(0,m).join(' '),w.slice(m).join(' ')]}
+function aiBrief({sc,beats,uniq,rv,t}){
+  const cn=uniq.map((c,i)=>`- CLIP_${i+1}: ${c.d}.`).join('\n');
+  const idx=c=>c?uniq.findIndex(u=>u.id===c.id)+1:1;
+  const L=[];
+  const lab=(s,c)=>{const x=(s.say+' '+s.txt).toLowerCase();
+    for(const [k,v] of [['camera','CAMERA'],['mặt lưng','MẶT LƯNG'],['màu','MÀU SẮC'],['mèo','HỌA TIẾT MÈO'],['chụp','ẢNH CHỤP'],['ảnh','ẢNH CHỤP'],[' ai','AI'],['giao diện','GIAO DIỆN'],['viền','THIẾT KẾ']]) if(x.includes(k))return v;
+    return CLAB[c?c.c:'A']};
+  const T=s=>`"${String(s||'').trim()}"`;
+  L.push(`1) Kiểu A. Lời: "${sc[0].say}"\n   Chữ lớn (tự chia 2 dòng hợp lý: dòng 1 trắng, dòng 2 là ý chính màu #9DC0F2, in hoa): ${T(sc[0].txt)}`);
+  beats.forEach((b,i)=>{const s=sc[i+1];
+    L.push(`${i+2}) Kiểu B, CLIP_${idx(b.clip)}. Nhãn: "${String(i+1).padStart(2,'0')} / ${lab(s,b.clip)}". Tiêu đề (tự chia 2 dòng như phần Bố cục): ${T(s.txt)}\n   Lời: "${s.say}"`)});
+  const e=sc[sc.length-1];
+  L.push(`${sc.length}) Kiểu A. Lời: "${e.say}"\n   Chữ lớn (tự chia 2 dòng, dòng 2 màu #9DC0F2, in hoa): ${T(e.txt)}, dòng nhỏ bên dưới: "Bình luận bên dưới nha".`);
+  return `Bạn là editor video TikTok chuyên nghiệp. Hãy dựng video bằng code (ffmpeg hoặc moviepy) và xuất file MP4 cho tôi tải về.
+
+TÔI GỬI ${uniq.length+1} VIDEO (đính kèm theo thứ tự này; nếu thứ tự lẫn lộn, hãy nhận ra từng video theo mô tả):
+- VIDEO_PG: tôi tự quay, nói theo kịch bản bên dưới.
+${cn}
+
+BƯỚC 0 – KIỂM TRA TRƯỚC KHI DỰNG (bắt buộc):
+- Video quay bằng điện thoại có thông tin xoay (rotation metadata). Đọc thông tin này và xoay mọi video về đúng chiều dọc trước khi dựng (ffmpeg: không tắt autorotate; moviepy: đọc rotation rồi xoay lại).
+- Nghe VIDEO_PG, ghi lại mốc thời gian bắt đầu/kết thúc của từng câu thoại bên dưới. Dùng các mốc này để chia cảnh, không dùng mốc cố định.
+- Dùng font không chân, đậm, hỗ trợ đủ dấu tiếng Việt (ví dụ Be Vietnam Pro, Montserrat, Roboto, Noto Sans). Kiểm tra chữ có dấu hiển thị đúng. Nếu font không hiện được emoji thì bỏ emoji, không để ô vuông.
+
+ĐẦU RA: 1 video dọc 1080x1920, 30fps, dài theo lời nói (khoảng ${t}–${t+5} giây), giữ nguyên giọng nói của VIDEO_PG, tắt hẳn âm thanh gốc của các CLIP, không chèn nhạc.
+
+BỐ CỤC:
+- Kiểu A, "toàn màn hình": VIDEO_PG phủ kín 1080x1920 (crop giữa, không méo hình). Chữ lớn đặt ở khoảng 55–65% chiều cao màn hình.
+- Kiểu B, "chia màn hình":
+  · Phần trên, cao 1190px (62%): clip máy, phủ kín khung (crop giữa, không méo). Nhãn nhỏ góc trên trái, cách mép 40px, chữ #9DC0F2, cỡ 34.
+  · Phần dưới, cao 730px: nền màu #15284A.
+     · Bên trái: VIDEO_PG cắt khung dọc, rộng 400px, cao 660px, cách mép 35px, bo góc 24px, viền 4px màu #9DC0F2.
+     · Bên phải (từ x=470 đến x=1045): tiêu đề cảnh 2 dòng (dòng 1 trắng cỡ 44, dòng 2 màu #9DC0F2 cỡ 64, in hoa, đậm, tự xuống dòng nếu dài), bên dưới là phụ đề.
+  · Không đặt chữ đè lên clip máy, trừ nhãn nhỏ ở góc.
+
+CÁC CẢNH (theo câu thoại):
+${L.join('\n')}
+Nếu clip máy ngắn hơn cảnh: làm chậm nhẹ hoặc lặp lại, không để khung đen.
+
+PHỤ ĐỀ (mọi cảnh):
+- Chạy theo lời nói, mỗi lần hiện tối đa 6–7 chữ, khớp mốc thời gian đã ghi ở Bước 0.
+- Chữ trắng, đậm, cỡ 40–46, có viền tối hoặc bóng đổ cho dễ đọc.
+- Tự chọn 1–2 từ khóa quan trọng mỗi câu, tô màu #9DC0F2.
+- Kiểu A: phụ đề ở khoảng 72% chiều cao màn hình. Kiểu B: phụ đề ở phần bên phải dải dưới, dưới tiêu đề.
+
+CHUYỂN CẢNH: cắt thẳng, hoặc trượt/phóng nhẹ dưới 0,3 giây. Tiêu đề hiện ra có hiệu ứng phóng nhẹ.
+
+QUY TẮC BẮT BUỘC:
+- KHÔNG vẽ lại, tạo mới hay làm biến dạng hình chiếc điện thoại và khuôn mặt người. Chỉ cắt, ghép, xoay, thu phóng, thêm chữ.
+- Tên máy: ${rv.rule} Không tự thêm tên máy hay số đời ngoài lời thoại đã cho.
+${RULES.map(r=>'- '+r).join('\n')}
+- Không thêm logo hay thương hiệu khác.
+
+KIỂM TRA TRƯỚC KHI GỬI:
+Xuất ${sc.length} ảnh, mỗi cảnh 1 ảnh ở giữa cảnh, cho tôi xem cùng file MP4. Tự kiểm tra: đúng chiều dọc, không méo, chữ đủ dấu, không chữ nào đè lên mặt người hay máy. Nếu sai, tự sửa rồi mới gửi.
+
+NẾU KHÔNG XUẤT ĐƯỢC FILE VIDEO, hãy trả về:
+(a) Bảng dựng theo cảnh: mốc giây, clip dùng, vị trí, chữ trên màn hình.
+(b) File phụ đề .SRT theo lời tôi nói.
+(c) Hướng dẫn từng bước làm lại trong CapCut trên điện thoại.`;
+}
 function render(){
   const rg=$('#rg').value,shop=$('#shop').value.trim(),pg=$('#pg').value.trim(),ma=$('#ma').value.trim(),p=POSTS[+$('#ps').value];
   if(!shop||!pg||!ma){$('#err').textContent='Bạn điền đủ tên shop, mã nhân viên và tên mình nha.';$('#err').hidden=false;return false}
@@ -186,6 +253,7 @@ function render(){
   const sceneTxt=sc.map((s,i)=>`Cảnh ${i+1} (${s.t0}–${s.t1}s): Hình: ${s.see}. Lời thoại: "${s.say}". Chữ trên màn hình: "${s.txt}".`).join('\n');
   const prompt=`Bạn là biên kịch video TikTok. Hãy viết kịch bản chi tiết từng cảnh (góc máy, động tác, lời thoại, chữ trên màn hình, hiệu ứng chuyển cảnh) cho video dọc 9:16 dài khoảng ${t} giây.\n\nNgười quay: ${pg}, nhân viên tại shop ${shop} (${REGIONS[rg].name}). Người quay xuất hiện trước camera, dùng hiệu ứng Lớp phủ + Tách nền của TikTok: các clip có sẵn ghép làm nền, video PG quay riêng đặt lên trên.\nChủ đề: ${p.pillar} · ${p.angle}. Nhạc nền: ${p.music}.\nKhung kịch bản có sẵn (giữ ý chính, có thể viết tự nhiên hơn):\n${sceneTxt}\n\nQuy tắc bắt buộc:\n- ${rv.rule}\n${RULES.map(r=>'- '+r).join('\n')}\n- Giọng văn thân thiện, tự nhiên như người bán hàng nói chuyện với khách quen. Câu ngắn, dễ nói.\n- Không thêm thông tin nào về sản phẩm ngoài khung kịch bản ở trên.\n\nTrả lời bằng bảng: Cảnh | Thời gian | Hình ảnh | Lời thoại | Chữ trên màn hình.`;
   const uniq=[...new Map(beats.filter(b=>b.clip).map(b=>[b.clip.id,b.clip])).values()];
+  const brief=aiBrief({sc,beats,uniq,rv,t});
   const link=LINKS[rg];
   last={rg,shop,pg,ma,p};
   $('#out').innerHTML=`
@@ -206,7 +274,15 @@ function render(){
     <p class="hint">Nhạc gợi ý: ${esc(p.music)}. Tổng khoảng ${t} giây.</p>
     <button class="reshuf" id="rs" type="button">↻ Đổi phương án khác</button>
   </div>
-  <div class="sec"><h3><i>3</i>Cách quay</h3><div class="vids"><figure><video style="aspect-ratio:720/1884" src="media/huong-dan.mp4" poster="media/huong-dan.jpg" controls playsinline preload="none"></video><figcaption>Video hướng dẫn<small>Từ lúc điền web đến khi đăng TikTok</small></figcaption></figure><figure><video style="aspect-ratio:480/848" src="media/video-mau.mp4" poster="media/video-mau.jpg" controls playsinline preload="none"></video><figcaption>Video mẫu đã hoàn chỉnh<small>Kết quả sau khi làm theo các bước</small></figcaption></figure></div><ol class="steps">${STEPS(uniq.length).map(s=>`<li><span>${esc(s)}</span></li>`).join('')}</ol></div>
+  <div class="sec"><h3><i>3a</i>Cách quay + đăng clip cơ bản</h3><div class="vids"><figure><video style="aspect-ratio:720/1884" src="media/huong-dan.mp4" poster="media/huong-dan.jpg" controls playsinline preload="none"></video><figcaption>Video hướng dẫn<small>Từ lúc điền web đến khi đăng TikTok</small></figcaption></figure><figure><video style="aspect-ratio:480/848" src="media/video-mau.mp4" poster="media/video-mau.jpg" controls playsinline preload="none"></video><figcaption>Video mẫu đã hoàn chỉnh<small>Kết quả sau khi làm theo các bước</small></figcaption></figure></div><ol class="steps">${STEPS(uniq.length).map(s=>`<li><span>${esc(s)}</span></li>`).join('')}</ol></div>
+  <div class="sec"><h3><i>3b</i>Cách quay + dùng AI chỉnh sửa</h3>
+    <p class="hint" style="margin:0 0 8px">Muốn video có phụ đề, tiêu đề, chia khung đẹp hơn? Nhờ AI dựng giúp:</p>
+    <ol class="steps"><li><span>Tải ${uniq.length} clip ở mục 1 và quay video của bạn theo lời thoại mục 2: quay dọc, nói liền một mạch, đứng chỗ sáng.</span></li><li><span>Bấm nút bên dưới: brief được copy sẵn và ChatGPT hoặc Gemini mở ra.</span></li><li><span>Đính kèm ${uniq.length+1} video theo thứ tự: video bạn quay trước, rồi clip 1, 2, 3 ở mục 1. Dán brief vào, bấm gửi.</span></li><li><span>Tải video AI làm xong, xem kỹ: đúng chiều dọc, chữ đủ dấu, hình máy không bị vẽ lại. Lỗi thì nhắn AI sửa tiếp.</span></li><li><span>Đăng TikTok với caption mục 4, ghim bình luận, rồi nộp link ở mục 6.</span></li></ol>
+    <div class="briefbox">${box('Brief cho AI dựng video',brief)}</div>
+    <div class="acts aiacts"><a class="btn" data-ai href="https://chatgpt.com/" target="_blank" rel="noopener">Copy brief &amp; mở ChatGPT</a><a class="btn alt" data-ai href="https://gemini.google.com/app" target="_blank" rel="noopener">Copy brief &amp; mở Gemini</a></div>
+    <p class="ok" id="aiok" hidden>Đã copy brief. Dán vào ô chat (bấm giữ → Dán).</p>
+    <p class="hint" style="margin:6px 0 0">AI bản miễn phí có giới hạn số file mỗi ngày. Nếu bị báo hết lượt, thử AI còn lại hoặc làm theo cách 3a.</p>
+  </div>
   <div class="sec"><h3><i>4</i>Đăng bài</h3>
     ${box('Caption + hashtag',cap)}${box('Bình luận để ghim',pin)}${box('Khi khách hỏi giá, ngày bán',reply)}
   </div>
@@ -238,6 +314,8 @@ function render(){
   return true;
 }
 function box(h,txt){return `<div class="copy"><div class="h">${esc(h)}<button type="button" data-c>Copy</button></div><pre>${esc(txt)}</pre></div>`}
+$('#out').addEventListener('click',e=>{const a=e.target.closest('[data-ai]');if(!a)return;const txt=a.closest('.sec').querySelector('.copy pre').textContent;
+  try{navigator.clipboard.writeText(txt).then(()=>{const m=$('#aiok');if(m)m.hidden=false}).catch(()=>{})}catch(_){}});
 $('#out').addEventListener('click',async e=>{const b=e.target.closest('[data-c]');if(!b)return;const pre=b.closest('.copy').querySelector('pre');
   try{await navigator.clipboard.writeText(pre.textContent);b.textContent='Đã copy'}catch(_){const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Bấm giữ để copy'}
   setTimeout(()=>b.textContent='Copy',2000)});
