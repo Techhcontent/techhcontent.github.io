@@ -39,4 +39,4 @@ window.VIDEOS = [
   ['C',36,'Dự phòng','1Q_LInjIi-0O9FZCwNKos5I3PQgpR0_XS','Vẽ bông hoa động trên màn hình chờ AOD, hình vẽ hiện lại mỗi lần sáng màn hình.','Màn hình chờ nở hoa mỗi lần mở máy 🌸 Thử tính năng vẽ AOD trên ColorOS 17 đi!'],
   ['C',37,'Dự phòng','1QzVmjHSFVH13cM5NyNAAifGedH4xNjFr','Vẽ hình lên màn hình chờ AOD và cận cảnh Reno17 màu xanh.','Hôm nay vẽ gì lên màn hình chờ đây? 🎨 Mỗi lần mở máy là thấy ngay.'],
   ['C',38,'Dự phòng','1pmj7hI5IWeRlVeXZbKbXcHBavHhn-EJu','Vẽ chữ ký và hình lên màn hình chờ AOD, gợi ý cho fan idol "xin chữ ký" thần tượng lên màn hình chờ.','Lần sau gặp idol, xin chữ ký thẳng lên màn hình chờ 🤩 Fan cứng phải biết mẹo này!']
-].map(([c, stt, date, id, sum, cap]) => ({ c, stt, date, id, sum, cap, tags: `#OPPORENO17 #ColorOS17 #R17T_${stt}` }));
+].map(([c, stt, date, id, sum, cap]) => ({ c, stt, date, id, sum, cap, tags: '#VOR17 #OPPO #xuhuong' }));
