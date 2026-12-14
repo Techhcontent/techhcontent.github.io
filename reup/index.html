@@ -125,13 +125,13 @@ footer{max-width:760px;margin:0 auto;padding:0 18px 30px;color:var(--muted);font
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SUBMIT_URL='https://script.google.com/macros/s/AKfycbyGAVGNTIBMT0JrgDCmcov5iIKF2Zc2K0ndPOn6hDYsS-Dqkqg6w7pvhK-8v2XulSgY/exec';
-const TINH=['HCMC 4','HCMC','THANH HÓA','VIỆT TRÌ','NHA TRANG','VINH','AN GIANG','HÀ NỘI','ĐỒNG THÁP','KIÊN GIANG','HCMC 3','BÌNH PHƯỚC','LONG AN','QUẢNG NINH','TÂY NGUYÊN','HCMC 1','CẦN THƠ','VĨNH LONG','HUẾ','ĐỒNG NAI','LÀO CAI','VŨNG TÀU','ĐÀ NẴNG','BÌNH DƯƠNG','CÀ MAU','TIỀN GIANG','BẮC NINH','BÌNH ĐỊNH','HCMC 5'].sort((a,b)=>a.localeCompare(b,'vi',{numeric:true,sensitivity:'base'}));
+const TINH=['HCMC 4','THANH HÓA','VIỆT TRÌ','NHA TRANG','VINH','AN GIANG','HÀ NỘI','ĐỒNG THÁP','KIÊN GIANG','HCMC 3','BÌNH PHƯỚC','LONG AN','QUẢNG NINH','TÂY NGUYÊN','HCMC 1','CẦN THƠ','VĨNH LONG','HUẾ','ĐỒNG NAI','LÀO CAI','VŨNG TÀU','ĐÀ NẴNG','BÌNH DƯƠNG','CÀ MAU','TIỀN GIANG','BẮC NINH','BÌNH ĐỊNH','HCMC 5'].sort((a,b)=>a.localeCompare(b,'vi',{numeric:true,sensitivity:'base'}));
 const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^A-Za-z0-9]/g,'');
 const tagTinh=t=>t?'#OPPO'+slug(t.split(/\s+/).map(w=>/^(HCMC|\d+)$/i.test(w)?w.toUpperCase():w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()).join('')):'';
 const store={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
 const tinhNow=()=>$('#tinh').value;
 const MB='Miền Bắc',MTR='Miền Trung',MD='Miền Đông, HCM',MK='Miền MEKONG';
-const TINH_MIEN={'HCMC 4':MD,'HCMC':MD,'THANH HÓA':MB,'VIỆT TRÌ':MB,'NHA TRANG':MTR,'VINH':MB,'AN GIANG':MK,'HÀ NỘI':MB,'ĐỒNG THÁP':MK,'KIÊN GIANG':MK,'HCMC 3':MD,'BÌNH PHƯỚC':MD,'LONG AN':MD,'QUẢNG NINH':MB,'TÂY NGUYÊN':MTR,'HCMC 1':MD,'CẦN THƠ':MK,'VĨNH LONG':MK,'HUẾ':MTR,'ĐỒNG NAI':MD,'LÀO CAI':MB,'VŨNG TÀU':MTR,'ĐÀ NẴNG':MTR,'BÌNH DƯƠNG':MD,'CÀ MAU':MK,'TIỀN GIANG':MK,'BẮC NINH':MB,'BÌNH ĐỊNH':MTR,'HCMC 5':MD};
+const TINH_MIEN={'HCMC 4':MD,'THANH HÓA':MB,'VIỆT TRÌ':MB,'NHA TRANG':MTR,'VINH':MB,'AN GIANG':MK,'HÀ NỘI':MB,'ĐỒNG THÁP':MK,'KIÊN GIANG':MK,'HCMC 3':MD,'BÌNH PHƯỚC':MD,'LONG AN':MD,'QUẢNG NINH':MB,'TÂY NGUYÊN':MTR,'HCMC 1':MD,'CẦN THƠ':MK,'VĨNH LONG':MK,'HUẾ':MTR,'ĐỒNG NAI':MD,'LÀO CAI':MB,'VŨNG TÀU':MTR,'ĐÀ NẴNG':MTR,'BÌNH DƯƠNG':MD,'CÀ MAU':MK,'TIỀN GIANG':MK,'BẮC NINH':MB,'BÌNH ĐỊNH':MTR,'HCMC 5':MD};
 const syncMien=()=>{$('#mien').value=TINH_MIEN[tinhNow()]||''};
 const tagsOf=()=>['#VOR17',tagTinh(tinhNow())||'#OPPO<Tỉnh>','#OPPO','#xuhuong'].join(' ');
 $('#tinh').innerHTML='<option value="">Chọn tỉnh</option>'+TINH.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');
