@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kịch bản quay cho PG</title>
-<meta name="claude:search" content="Công cụ tạo kịch bản quay TikTok cho nhân viên bán hàng tại cửa hàng. Người dùng chọn vùng, bài đăng, điền tên shop, mã nhân viên và tên, trang trả về bảng cảnh, lời thoại, clip gợi ý kèm hình nhỏ, caption, hashtag, prompt AI và mục nộp link video. Giao diện một cột tông xanh băng sáng, tối ưu cho điện thoại.">
+<meta name="claude:search" content="Công cụ tạo kịch bản quay TikTok cho nhân viên bán hàng tại cửa hàng. Người dùng chọn vùng, bài đăng, điền tên shop, mã nhân viên và tên, trang trả về bảng cảnh, lời thoại, clip gợi ý kèm hình nhỏ, caption, hashtag và prompt AI. Giao diện một cột tông xanh băng sáng, tối ưu cho điện thoại.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -121,9 +121,6 @@ ol.steps li::before{content:counter(s);display:grid;place-items:center;width:26p
 .copy .h{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;background:var(--ice1);font-weight:700;font-size:14px;color:var(--deep)}
 .copy pre{margin:0;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.5 "Be Vietnam Pro",system-ui,sans-serif}
 .copy button,.btn{border:0;background:var(--deep);color:#fff;border-radius:10px;padding:8px 14px;min-height:40px;font-size:14px;font-weight:700;text-decoration:none;display:inline-grid;place-items:center}
-.submit{background:linear-gradient(160deg,#EAF2FE,#DCE9FC);border:1px solid var(--ice2);border-radius:18px;padding:16px;display:grid;gap:12px}
-.submit label{display:grid;gap:6px;font-weight:700;font-size:14px;color:var(--deep)}
-.submit input{font-size:16px;padding:12px 14px;border:1.5px solid var(--ice2);border-radius:12px;background:#fff;min-height:48px;width:100%;color:var(--ink)}
 .acts{display:flex;flex-wrap:wrap;gap:10px}
 .acts .btn{min-height:46px;padding:10px 16px;font-size:15px}
 .briefbox pre{max-height:240px;overflow:auto}
@@ -132,7 +129,6 @@ ol.steps li::before{content:counter(s);display:grid;place-items:center;width:26p
 .aiacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.aiacts .btn{flex:1 1 200px}
 .acts .btn.alt{background:#fff;color:var(--deep);border:1.5px solid var(--ice3)}
 .ok{color:#1E7A46;font-weight:700;font-size:14px;margin:0}
-.line{background:#fff;border:1.5px dashed var(--ice3);border-radius:10px;padding:10px;font-size:14px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
 @media(max-width:420px){.scenes li{grid-template-columns:minmax(0,1fr);gap:6px}.scenes .t{display:flex;gap:8px;align-items:baseline}.scenes .t small{margin:0}}
 .foot{color:var(--mut);font-size:13px;margin-top:32px}
 </style>
@@ -142,7 +138,6 @@ ol.steps li::before{content:counter(s);display:grid;place-items:center;width:26p
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const SUBMIT_URL='https://script.google.com/macros/s/AKfycbyGAVGNTIBMT0JrgDCmcov5iIKF2Zc2K0ndPOn6hDYsS-Dqkqg6w7pvhK-8v2XulSgY/exec';
 let CLIPS=[],salt=0,last=null;
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
@@ -172,7 +167,7 @@ function pickClips(p,rg,R){
     const c=any[Math.floor(R()*any.length)];if(c)used.add(c.id);return c;
   });
 }
-const STEPS=n=>['Tải các clip ở mục 1 về điện thoại.','Quay 1 video ngắn theo lời thoại gợi ý ở mục 2.',`Vào TikTok, nhấn dấu "+", chọn ${n} video vừa tải ở mục 1.`,'Chọn Chỉnh sửa → "Lớp phủ" → tải lên video quay ở bước 2 → "Tách nền" → sắp xếp vị trí cho phù hợp trên video.','Dán caption ở mục 4, đăng video, ghim bình luận, rồi nộp link ở mục 6.'];
+const STEPS=n=>['Tải các clip ở mục 1 về điện thoại.','Quay 1 video ngắn theo lời thoại gợi ý ở mục 2.',`Vào TikTok, nhấn dấu "+", chọn ${n} video vừa tải ở mục 1.`,'Chọn Chỉnh sửa → "Lớp phủ" → tải lên video quay ở bước 2 → "Tách nền" → sắp xếp vị trí cho phù hợp trên video.','Dán caption ở mục 4 (giữ đủ hashtag), đăng video, rồi ghim bình luận.'];
 
 const CLAB={A:'THIẾT KẾ',B:'CAMERA',C:'TRẢI NGHIỆM',D:'ĐIỂM NHẤN'};
 function split2(s){s=String(s||'').replace(/[“”"]/g,'').trim();
@@ -288,7 +283,7 @@ function render(){
   <div class="sec"><h3><i>3a</i>Cách quay + dùng AI chỉnh sửa</h3>
     <p class="hint" style="margin:0 0 8px">Muốn video có phụ đề, tiêu đề, chia khung đẹp hơn? Nhờ AI dựng giúp:</p>
     <div class="vids one-vid"><figure><video style="aspect-ratio:9/16" src="media/mau-ai.mp4" poster="media/mau-ai.jpg" controls playsinline preload="none"></video><figcaption>Video mẫu do AI dựng<small>Kết quả khi làm theo cách 3a</small></figcaption></figure></div>
-    <ol class="steps"><li><span>Tải ${uniq.length} clip ở mục 1 và quay video của bạn theo lời thoại mục 2: quay dọc, nói liền một mạch, đứng chỗ sáng.</span></li><li><span>Bấm nút bên dưới: brief được copy sẵn và ChatGPT mở ra.</span></li><li><span>Đính kèm ${uniq.length+1} video theo thứ tự: video bạn quay trước, rồi clip 1, 2, 3 ở mục 1. Dán brief vào, bấm gửi.</span></li><li><span>Tải video AI làm xong, xem kỹ: đúng chiều dọc, chữ đủ dấu, hình máy không bị vẽ lại. Lỗi thì nhắn AI sửa tiếp.</span></li><li><span>Đăng TikTok với caption mục 4, ghim bình luận, rồi nộp link ở mục 6.</span></li></ol>
+    <ol class="steps"><li><span>Tải ${uniq.length} clip ở mục 1 và quay video của bạn theo lời thoại mục 2: quay dọc, nói liền một mạch, đứng chỗ sáng.</span></li><li><span>Bấm nút bên dưới: brief được copy sẵn và ChatGPT mở ra.</span></li><li><span>Đính kèm ${uniq.length+1} video theo thứ tự: video bạn quay trước, rồi clip 1, 2, 3 ở mục 1. Dán brief vào, bấm gửi.</span></li><li><span>Tải video AI làm xong, xem kỹ: đúng chiều dọc, chữ đủ dấu, hình máy không bị vẽ lại. Lỗi thì nhắn AI sửa tiếp.</span></li><li><span>Đăng TikTok với caption mục 4 (giữ đủ hashtag), rồi ghim bình luận.</span></li></ol>
     <div class="briefbox">${box('Brief cho AI dựng video',brief)}</div>
     <div class="acts aiacts"><a class="btn" data-ai href="https://chatgpt.com/" target="_blank" rel="noopener">Copy brief &amp; mở ChatGPT</a></div>
     <p class="ok" id="aiok" hidden>Đã copy brief. Dán vào ô chat (bấm giữ → Dán).</p>
@@ -302,31 +297,9 @@ function render(){
     <p class="hint" style="margin:0 0 6px">Copy đoạn dưới, dán vào ChatGPT, Gemini hoặc Claude để được kịch bản chi tiết hơn. Prompt đã có sẵn các quy tắc.</p>
     ${box('Prompt cho AI',prompt)}
   </div>
-  <div class="sec"><h3><i>6</i>Nộp link video</h3>
-    <div class="submit">
-      <label>Link video TikTok đã đăng<input id="vl" type="url" inputmode="url" placeholder="https://www.tiktok.com/@.../video/..."></label>
-      <div class="acts"><button class="btn" id="cp" type="button">Nộp video</button></div>
-      <p class="ok" id="okm" hidden></p><div class="line" id="ln" hidden></div>
-    </div>
-  </div>
   <p class="foot">Kịch bản được trộn theo tên shop, nên mỗi shop nhận một phiên bản khác nhau. Lịch 15–31/12.</p>`;
   $('#out').hidden=false;
   $('#rs').onclick=()=>{salt++;render();$('#out').scrollIntoView({behavior:'smooth'})};
-  $('#cp').onclick=async()=>{
-    const btn=$('#cp'),v=$('#vl').value.trim(),m=$('#okm');
-    const say=(t,c)=>{m.hidden=false;m.style.color=c||'';m.textContent=t};
-    if(!/^https?:\/\/\S*tiktok\.com\//i.test(v)){say('Bạn dán link video TikTok (bắt đầu bằng https://…tiktok.com/) nha.','#C0392B');return}
-    const data={ma,pg,shop,tinh,vung:REGIONS[rg].name,bai:`Bài ${p.id} · ${p.date} · ${p.angle}`,link:v};
-    btn.disabled=true;const old=btn.textContent;btn.textContent='Đang nộp…';$('#ln').hidden=true;
-    try{
-      const r=await fetch(SUBMIT_URL,{method:'POST',body:JSON.stringify(data)});
-      const j=await r.json();
-      if(!j.ok)throw new Error(j.err||'fail');
-      say('✓ Đã nộp link Video','#1E8449');$('#vl').value='';
-    }catch(err){
-      say('Chưa nộp được, bạn kiểm tra mạng rồi bấm lại nha.','#C0392B');
-    }finally{btn.disabled=false;btn.textContent=old}
-  };
   return true;
 }
 function box(h,txt){return `<div class="copy"><div class="h">${esc(h)}<button type="button" data-c>Copy</button></div><pre>${esc(txt)}</pre></div>`}
