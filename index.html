@@ -46,6 +46,7 @@ a{color:var(--deep)}
 .form{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-top:-56px;position:relative;box-shadow:0 14px 34px rgba(44,87,168,.14);display:grid;gap:14px}
 .form label{display:grid;gap:6px;font-weight:600;font-size:14px;color:var(--deep)}
 .form input,.form select{font-size:16px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#FBFDFF;color:var(--ink);min-height:48px;width:100%}
+.form select:disabled{background:#EEF4FD;color:var(--ink);opacity:1;-webkit-text-fill-color:var(--ink);cursor:default}
 .form input:focus,.form select:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--ice3);outline-offset:1px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .three{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:12px}
@@ -57,7 +58,7 @@ a{color:var(--deep)}
 <form class="form" id="f" autocomplete="on">
   <div class="two">
     <label>Tỉnh<select id="tinh"></select></label>
-    <label>Vùng<select id="rg"></select></label>
+    <label>Vùng<select id="rg" disabled title="Tự hiện theo Tỉnh"></select></label>
   </div>
   <div class="one">
     <label>Bài đăng<select id="ps"></select></label>
@@ -141,11 +142,14 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 let CLIPS=[],salt=0,last=null;
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
-$('#rg').innerHTML=Object.entries(REGIONS).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join('');
+$('#rg').innerHTML='<option value="">Tự hiện khi chọn Tỉnh</option>'+Object.entries(REGIONS).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join('');
 $('#ps').innerHTML=[...new Set(POSTS.map(p=>p.gd))].map(g=>`<optgroup label="${esc(g)}">${POSTS.map((p,i)=>p.gd===g?`<option value="${i}">${p.date} (${p.dow}) · ${esc(p.angle)}</option>`:'').join('')}</optgroup>`).join('');
 const TINH=['HCMC 4','HCMC','THANH HÓA','VIỆT TRÌ','NHA TRANG','VINH','AN GIANG','HÀ NỘI','ĐỒNG THÁP','KIÊN GIANG','HCMC 3','BÌNH PHƯỚC','LONG AN','QUẢNG NINH','TÂY NGUYÊN','HCMC 1','CẦN THƠ','VĨNH LONG','HUẾ','ĐỒNG NAI','LÀO CAI','VŨNG TÀU','ĐÀ NẴNG','BÌNH DƯƠNG','CÀ MAU','TIỀN GIANG','BẮC NINH','BÌNH ĐỊNH','HCMC 5'].sort((a,b)=>a.localeCompare(b,'vi',{numeric:true,sensitivity:'base'}));
 $('#tinh').innerHTML='<option value="">Chọn tỉnh</option>'+TINH.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');
-for(const k of ['tinh','rg','shop','pg','ma']){const v=store.get('pgkb_'+k);if(v)$('#'+k).value=v}
+for(const k of ['tinh','shop','pg','ma']){const v=store.get('pgkb_'+k);if(v)$('#'+k).value=v}
+const TINH_RG={'HCMC 4':'HCM','HCMC':'HCM','THANH HÓA':'BB','VIỆT TRÌ':'BB','NHA TRANG':'MTTN','VINH':'BB','AN GIANG':'MT','HÀ NỘI':'BB','ĐỒNG THÁP':'MT','KIÊN GIANG':'MT','HCMC 3':'HCM','BÌNH PHƯỚC':'HCM','LONG AN':'HCM','QUẢNG NINH':'BB','TÂY NGUYÊN':'MTTN','HCMC 1':'HCM','CẦN THƠ':'MT','VĨNH LONG':'MT','HUẾ':'MTTN','ĐỒNG NAI':'HCM','LÀO CAI':'BB','VŨNG TÀU':'MTTN','ĐÀ NẴNG':'MTTN','BÌNH DƯƠNG':'HCM','CÀ MAU':'MT','TIỀN GIANG':'MT','BẮC NINH':'BB','BÌNH ĐỊNH':'MTTN','HCMC 5':'HCM'};
+const syncRg=()=>{$('#rg').value=TINH_RG[$('#tinh').value]||''};
+$('#tinh').addEventListener('change',syncRg);syncRg();
 const now=new Date(),dd=String(now.getDate()).padStart(2,'0')+'/'+String(now.getMonth()+1).padStart(2,'0');
 const ti=POSTS.findIndex(p=>p.date===dd);if(ti>=0)$('#ps').value=ti;
 
