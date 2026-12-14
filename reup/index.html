@@ -60,6 +60,7 @@ h2 i{font-style:normal;display:flex;align-items:center;justify-content:center;mi
 .info .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .info label{display:grid;gap:6px;font-weight:700;font-size:14px;color:var(--deep);min-width:0}
 .info input,.info select{font:inherit;font-size:16px;padding:11px 13px;border:1.5px solid var(--ice2);border-radius:12px;background:#fff;min-height:48px;width:100%;color:var(--ink)}
+.info select:disabled{background:#EEF4FD;color:var(--ink);opacity:1;-webkit-text-fill-color:var(--ink);cursor:default}
 .info input:focus,.info select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(79,127,214,.18)}
 .info .full{grid-column:1/-1}
 .info .tagp{font-size:13px;color:var(--muted);margin:0}
@@ -101,7 +102,8 @@ footer{max-width:760px;margin:0 auto;padding:0 18px 30px;color:var(--muted);font
   <h2><i>👤</i>Thông tin của bạn</h2>
   <form class="info" id="info" novalidate>
     <div class="grid">
-      <label class="full">Tỉnh<select id="tinh"></select></label>
+      <label>Tỉnh<select id="tinh"></select></label>
+      <label>Miền<select id="mien" disabled title="Tự hiện theo Tỉnh"><option value="">Tự hiện khi chọn Tỉnh</option><option>Miền Bắc</option><option>Miền Trung</option><option>Miền Đông, HCM</option><option>Miền MEKONG</option></select></label>
       <label>Tên nhân viên<input id="ten" autocomplete="name" placeholder="VD: Nguyễn Văn A"></label>
       <label>Mã nhân viên<input id="ma" inputmode="numeric" placeholder="VD: 19050174"></label>
       <label>Tài khoản TikTok<input id="tk" autocapitalize="off" autocomplete="off" placeholder="@tentaikhoan"></label>
@@ -128,17 +130,20 @@ const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d
 const tagTinh=t=>t?'#OPPO'+slug(t.split(/\s+/).map(w=>/^(HCMC|\d+)$/i.test(w)?w.toUpperCase():w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()).join('')):'';
 const store={get(k){try{return localStorage.getItem(k)}catch(_){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(_){}}};
 const tinhNow=()=>$('#tinh').value;
+const MB='Miền Bắc',MTR='Miền Trung',MD='Miền Đông, HCM',MK='Miền MEKONG';
+const TINH_MIEN={'HCMC 4':MD,'HCMC':MD,'THANH HÓA':MB,'VIỆT TRÌ':MB,'NHA TRANG':MTR,'VINH':MB,'AN GIANG':MK,'HÀ NỘI':MB,'ĐỒNG THÁP':MK,'KIÊN GIANG':MK,'HCMC 3':MD,'BÌNH PHƯỚC':MD,'LONG AN':MD,'QUẢNG NINH':MB,'TÂY NGUYÊN':MTR,'HCMC 1':MD,'CẦN THƠ':MK,'VĨNH LONG':MK,'HUẾ':MTR,'ĐỒNG NAI':MD,'LÀO CAI':MB,'VŨNG TÀU':MTR,'ĐÀ NẴNG':MTR,'BÌNH DƯƠNG':MD,'CÀ MAU':MK,'TIỀN GIANG':MK,'BẮC NINH':MB,'BÌNH ĐỊNH':MTR,'HCMC 5':MD};
+const syncMien=()=>{$('#mien').value=TINH_MIEN[tinhNow()]||''};
 const tagsOf=()=>['#VOR17',tagTinh(tinhNow())||'#OPPO<Tỉnh>','#OPPO','#xuhuong'].join(' ');
 $('#tinh').innerHTML='<option value="">Chọn tỉnh</option>'+TINH.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');
 for(const k of ['tinh','ten','ma','tk','lk']){const v=store.get('tr_'+k);if(v)$('#'+k).value=v}
-function showTag(){$('#tagv').textContent=tagTinh(tinhNow())||'chọn Tỉnh để xem'}
+function showTag(){syncMien();$('#tagv').textContent=tagTinh(tinhNow())||'chọn Tỉnh để xem'}
 function say(t,ok){const m=$('#msg');m.hidden=false;m.className='msg '+(ok?'ok':'bad');m.textContent=t}
 if(store.get('tr_sent'))say('✓ Đã gửi thông tin. Sửa gì thì bấm Gửi lại để cập nhật.',true);
 $('#tinh').addEventListener('change',()=>{store.set('tr_tinh',tinhNow());showTag();renderList()});
 $('#info').addEventListener('submit',async e=>{
   e.preventDefault();
   let tk=$('#tk').value.trim().replace(/\s+/g,'');if(tk&&!tk.startsWith('@'))tk='@'+tk;$('#tk').value=tk;
-  const d={type:'trainer',tinh:tinhNow(),ten:$('#ten').value.trim(),ma:$('#ma').value.trim(),tk,link:$('#lk').value.trim(),tag:tagTinh(tinhNow())};
+  const d={type:'trainer',tinh:tinhNow(),mien:TINH_MIEN[tinhNow()]||'',ten:$('#ten').value.trim(),ma:$('#ma').value.trim(),tk,link:$('#lk').value.trim(),tag:tagTinh(tinhNow())};
   if(!d.tinh||!d.ten||!d.ma||!d.tk||!d.link){say('Bạn điền đủ Tỉnh, tên, mã nhân viên, tài khoản và link TikTok nha.');return}
   if(!/^https?:\/\/\S*tiktok\.com\//i.test(d.link)){say('Link TikTok phải bắt đầu bằng https://…tiktok.com/ nha.');return}
   for(const k of ['tinh','ten','ma','tk','lk'])store.set('tr_'+k,$('#'+k).value);
