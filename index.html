@@ -255,7 +255,10 @@ function render(){
   beats.forEach(b=>add(3,{see:`Nền: ${cname(b.clip)}. Bạn ${b.act}`,say:b.say,txt:b.text}));
   add(3,{see:'Giữ nền cũ, bạn nhìn thẳng camera, cười',say:cta.say,txt:cta.text});
   const rv=REVEAL[p.reveal];
-  const cap=fill(pk(p.captions))+'\n\n#OPPORENO17 #ColorOS17 #R17P_'+p.id;
+  const tagTinh=slug(tinh.split(/\s+/).map(w=>/^(HCMC|\d+)$/i.test(w)?w.toUpperCase():w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()).join(''));
+  const tagShop=slug(shop);
+  const tags=['#VOR17','#OPPO'+tagTinh,'#OPPO',tagShop?'#'+tagShop:'','#xuhuong'].filter(Boolean).join(' ');
+  const cap=fill(pk(p.captions))+'\n\n'+tags;
   const pin=pk(p.pins);
   const reply='Shop sẽ báo ngay khi có thông tin chính thức, bạn bấm theo dõi để không bỏ lỡ nha!';
   const sceneTxt=sc.map((s,i)=>`Cảnh ${i+1} (${s.t0}–${s.t1}s): Hình: ${s.see}. Lời thoại: "${s.say}". Chữ trên màn hình: "${s.txt}".`).join('\n');
