@@ -27,10 +27,8 @@ window.VIDEOS = [
   ["A",24,"30/12 (T4)","1Ccnedmt4ZyJmOz4HLXCqxmrse3HyhiM4","Selfie trước gương cầm Reno17 màu tím, tạo dáng cute.","Không nghe máy là bình thường mà 🤭 Đâu phải bạn mua OPPO Reno17 cho mình đâu!"],
   ["A",25,"31/12 (T5)","1SWTFUlyf3AjB6lAgVGcrjW6Jv5KVoqkD","Video biến hình cùng Reno17 màu tím, máy xuất hiện xuyên suốt video.","Năm cũ vs năm mới 💜 Phụ kiện không thể thiếu: OPPO Reno17."],
   ["C",26,"31/12 (T5)","1GAT8VXX56d7yKlwYwqCoLi4XNUWvGXdm","Vẽ hình chú mèo lên màn hình chờ AOD, chọn màu chữ đồng hồ đi kèm.","Vẽ một chú mèo làm màn hình chờ 🐱 Ai cũng làm được trên ColorOS 17!"],
-  ["A",27,"Dự phòng","1SQfxsQuHVq-eJcQZzMWO9KpWQ4wadeKn","Cận cảnh dịch vụ khắc chữ lên cạnh máy; dòng chữ được khắc là \"Không cần khắc chữ, cảm ơn\" gây hài hước.","Ghi chú \"không cần khắc chữ\" và cái kết… 😂 Ai muốn khắc gì lên Reno17 của mình không?"],
-  ["A",28,"Dự phòng","1uuD5VzavQCaOR91WICKpWU1dZmtG-gXV","Selfie gương bật đèn flash mặt lưng, video ngắn 5 giây.","5 giây bật flash là đủ lên hình 📸 Mặt lưng Reno17 sáng bừng trong gương."],
-  ["A",29,"Dự phòng","13m1hseS1EMmvArdo8C-hQnR90oZQzs59","Bạn nữ nhảy trend, cuối video khoe Reno17.","Lắng nghe nhịp tim lúc này 💓 Và cả chiếc Reno17 trên tay."],
-  ["C",30,"Dự phòng","1SRGRm7RXS0Z3b0AS7XFr9IqoUHlfyeJd","Vẽ hoạ tiết động lên màn hình chờ AOD bằng tính năng vẽ trên ColorOS; người xem bình luận khen tính năng.","Tự vẽ màn hình chờ cho riêng mình 🖌️ Ước gì biết tính năng này sớm hơn!"],
-  ["C",31,"Dự phòng","1Q_LInjIi-0O9FZCwNKos5I3PQgpR0_XS","Vẽ bông hoa động trên màn hình chờ AOD, hình vẽ hiện lại mỗi lần sáng màn hình.","Màn hình chờ nở hoa mỗi lần mở máy 🌸 Thử tính năng vẽ AOD trên ColorOS 17 đi!"],
-  ["C",32,"Dự phòng","1pmj7hI5IWeRlVeXZbKbXcHBavHhn-EJu","Vẽ chữ ký và hình lên màn hình chờ AOD, gợi ý cho fan idol \"xin chữ ký\" thần tượng lên màn hình chờ.","Lần sau gặp idol, xin chữ ký thẳng lên màn hình chờ 🤩 Fan cứng phải biết mẹo này!"]
+  ["A",27,"Dự phòng","1uuD5VzavQCaOR91WICKpWU1dZmtG-gXV","Selfie gương bật đèn flash mặt lưng, video ngắn 5 giây.","5 giây bật flash là đủ lên hình 📸 Mặt lưng Reno17 sáng bừng trong gương."],
+  ["C",28,"Dự phòng","1SRGRm7RXS0Z3b0AS7XFr9IqoUHlfyeJd","Vẽ hoạ tiết động lên màn hình chờ AOD bằng tính năng vẽ trên ColorOS; người xem bình luận khen tính năng.","Tự vẽ màn hình chờ cho riêng mình 🖌️ Ước gì biết tính năng này sớm hơn!"],
+  ["C",29,"Dự phòng","1Q_LInjIi-0O9FZCwNKos5I3PQgpR0_XS","Vẽ bông hoa động trên màn hình chờ AOD, hình vẽ hiện lại mỗi lần sáng màn hình.","Màn hình chờ nở hoa mỗi lần mở máy 🌸 Thử tính năng vẽ AOD trên ColorOS 17 đi!"],
+  ["C",30,"Dự phòng","1pmj7hI5IWeRlVeXZbKbXcHBavHhn-EJu","Vẽ chữ ký và hình lên màn hình chờ AOD, gợi ý cho fan idol \"xin chữ ký\" thần tượng lên màn hình chờ.","Lần sau gặp idol, xin chữ ký thẳng lên màn hình chờ 🤩 Fan cứng phải biết mẹo này!"]
 ].map(([c, stt, date, id, sum, cap]) => ({ c, stt, date, id, sum, cap, tags: '#VOR17 #OPPO #xuhuong' }));
