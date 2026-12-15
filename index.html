@@ -100,6 +100,7 @@ a{color:var(--deep)}
 .clip b{display:block;font-size:15px}
 .clip code{display:block;font-size:13px;color:var(--mut);font-family:inherit;overflow-wrap:anywhere}
 .wm{display:block;color:var(--warnk);font-size:13px;margin-top:4px}
+.dls{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.dls .dl{margin-top:0}.dlp{background:linear-gradient(140deg,var(--blue),var(--deep))!important;color:#fff!important;border-color:transparent!important}
 .dl{display:inline-block;margin-top:8px;padding:9px 14px;border-radius:10px;background:var(--ice1);color:var(--deep);font-weight:700;font-size:14px;text-decoration:none;border:1px solid var(--ice2)}
 .scenes{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .scenes li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
@@ -158,6 +159,7 @@ function rng(seed){let a=seed;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a
 const slug=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').replace(/[^A-Za-z0-9]/g,'');
 const AVOID={bian:['reno','r17','wm17'],helo:['r17'],goiten:[]};
 
+function dlUrl(u){const m=String(u).match(/\/d\/([\w-]+)/);return m?`https://drive.google.com/uc?export=download&id=${m[1]}`:u}
 function pickClips(p,rg,R){
   const bad=['nguoi','canhbao','khacsp','game',...(AVOID[p.reveal]||[]),...(p.avoid||[])];
   const pool=CLIPS.filter(c=>c.r===rg&&p.cats.includes(c.c)&&!c.t.some(t=>bad.includes(t)));
@@ -273,8 +275,8 @@ function render(){
   </div>
   
   <div class="sec"><h3><i>1</i>Tải các clip này</h3>
-    <div class="clips">${uniq.map(c=>`<div class="clip"><img src="${c.img}" alt=""><div><b>${esc(c.d)}</b><code>${esc(REGIONS[rg].name)} › ${esc(CATS[c.c])} › ${c.f} · ${c.s}s</code>${c.url?`<a class="dl" href="${esc(c.url)}" target="_blank" rel="noopener">Mở clip để tải</a>`:''}</div></div>`).join('')}</div>
-    <p class="hint">Bấm "Mở clip để tải", rồi bấm nút tải xuống của Google Drive.${link?` Hoặc <a href="${esc(link)}" target="_blank" rel="noopener">mở cả folder clip của vùng</a>.`:''}</p>
+    <div class="clips">${uniq.map(c=>`<div class="clip"><img src="${c.img}" alt=""><div><b>${esc(c.d)}</b><code>${esc(REGIONS[rg].name)} › ${esc(CATS[c.c])} › ${c.f} · ${c.s}s</code>${c.url?`<div class="dls"><a class="dl dlp" href="${esc(dlUrl(c.url))}" target="_blank" rel="noopener">⬇ Tải video</a><a class="dl" href="${esc(c.url)}" target="_blank" rel="noopener">▶ Xem video</a></div>`:''}</div></div>`).join('')}</div>
+    <p class="hint">Bấm "Tải video" để lưu clip về máy. Nếu máy không tải được, bấm "Xem video" rồi bấm nút tải xuống của Google Drive.${link?` Hoặc <a href="${esc(link)}" target="_blank" rel="noopener">mở cả folder clip của vùng</a>.`:''}</p>
   </div>
   <div class="sec"><h3><i>2</i>Kịch bản từng cảnh</h3>
     <ol class="scenes">${sc.map((s,i)=>`<li><div class="t">${s.t0}–${s.t1}s<small>Cảnh ${i+1}</small></div><div>
