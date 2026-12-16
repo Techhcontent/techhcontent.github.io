@@ -179,6 +179,46 @@ const CLAB={A:'THIẾT KẾ',B:'CAMERA',C:'TRẢI NGHIỆM',D:'ĐIỂM NHẤN'};
 function split2(s){s=String(s||'').replace(/[“”"]/g,'').trim();
   if(s.includes(':')){const [a,...b]=s.split(':');return [a.trim(),b.join(':').trim()]}
   const w=s.split(/\s+/);if(w.length<3)return ['',s];const m=Math.ceil(w.length/2);return [w.slice(0,m).join(' '),w.slice(m).join(' ')]}
+function capBrief({sc,beats,uniq,rv,t}){
+  const cn=uniq.map((c,i)=>`- CLIP_${i+1}: ${c.d}.`).join('\n');
+  const idx=c=>c?uniq.findIndex(u=>u.id===c.id)+1:1;
+  const T=x=>`"${String(x||'').trim()}"`;
+  const L=[];
+  L.push(`1) Mở đầu: VIDEO_PG toàn màn hình. Chữ lớn giữa màn hình: ${T(sc[0].txt)}\n   (Lời tham khảo: ${T(sc[0].say)})`);
+  beats.forEach((b,i)=>{const x=sc[i+1];
+    L.push(`${i+2}) CLIP_${idx(b.clip)} ở phần trên (hoặc toàn màn hình), VIDEO_PG đặt khung nhỏ ở góc dưới. Tiêu đề: ${T(x.txt)}\n   (Lời tham khảo: ${T(x.say)})`)});
+  const e=sc[sc.length-1];
+  L.push(`${sc.length}) Kết: VIDEO_PG toàn màn hình. Chữ lớn: ${T(e.txt)}, dòng nhỏ: "Bình luận bên dưới nha".\n   (Lời tham khảo: ${T(e.say)})`);
+  return `Tạo video bằng AI
+Dựng giúp tôi 1 video TikTok dọc 9:16 từ ${uniq.length+1} video đính kèm và XUẤT VIDEO luôn. Làm luôn, không hỏi lại. Không cần ảnh xem trước, không cần bảng dựng hay file phụ đề.
+
+ƯU TIÊN SỐ 1: LUÔN XUẤT ĐƯỢC VIDEO. Bố cục bên dưới chỉ là gợi ý: phần nào công cụ không làm chính xác được thì dùng cách gần nhất có sẵn (ví dụ lồng VIDEO_PG thành khung nhỏ trên clip máy, hoặc xen kẽ VIDEO_PG và clip máy toàn màn hình), rồi vẫn xuất video.
+
+VIDEO ĐÍNH KÈM (theo thứ tự; lẫn thứ tự thì tự nhận ra theo mô tả):
+- VIDEO_PG: tôi tự quay, nói theo kịch bản bên dưới.
+${cn}
+
+LỜI THOẠI VÀ ÂM THANH:
+- Xoay mọi video về đúng chiều dọc.
+- Giữ giọng nói của VIDEO_PG từ đầu đến cuối. Tắt hẳn tiếng của các CLIP. Không chèn nhạc.
+- Lời tôi nói có thể khác kịch bản vài chữ: đây là bình thường, cứ dựng theo lời nói thực tế, không hỏi lại.
+- Video dài theo lời nói (khoảng ${t}–${t+5} giây).
+
+CÁC CẢNH (theo thứ tự lời nói, chia cảnh theo câu nói thực tế):
+${L.join('\n')}
+Clip máy ngắn hơn cảnh thì làm chậm hoặc lặp lại, không để khung đen.
+
+CHỮ VÀ PHỤ ĐỀ:
+- Phụ đề tự động theo lời nói thực tế, chữ trắng viền đen, dễ đọc, đủ dấu tiếng Việt.
+- Tiêu đề mỗi cảnh chữ đậm, in hoa, có thể tô xanh nhạt (#9DC0F2) cho ý chính.
+- Không để chữ che mặt người hay máy.
+
+QUY TẮC:
+- Không vẽ lại, tạo mới hay làm biến dạng chiếc điện thoại và khuôn mặt người. Chỉ cắt, ghép, xoay, thu phóng, thêm chữ.
+- Tên máy: ${rv.rule} Không tự thêm tên máy hay số đời ngoài lời thoại.
+${RULES.map(r=>'- '+r).join('\n')}
+- Không thêm logo hay thương hiệu khác.`;
+}
 function aiBrief({sc,beats,uniq,rv,t}){
   const cn=uniq.map((c,i)=>`- CLIP_${i+1}: ${c.d}.`).join('\n');
   const idx=c=>c?uniq.findIndex(u=>u.id===c.id)+1:1;
@@ -234,12 +274,10 @@ QUY TẮC BẮT BUỘC:
 ${RULES.map(r=>'- '+r).join('\n')}
 - Không thêm logo hay thương hiệu khác.
 
-KIỂM TRA TRƯỚC KHI GỬI:
-Xuất ${sc.length} ảnh, mỗi cảnh 1 ảnh ở giữa cảnh, cho tôi xem cùng file MP4. Tự kiểm tra: đúng chiều dọc, không méo, chữ đủ dấu, không chữ nào đè lên mặt người hay máy. Nếu sai, tự sửa rồi mới gửi.
+KIỂM TRA TRƯỚC KHI GỬI (tự kiểm tra, không cần gửi ảnh xem trước):
+Đúng chiều dọc, không méo, chữ đủ dấu, không chữ nào đè lên mặt người hay máy. Nếu sai, tự sửa rồi mới gửi.
 
-NẾU KHÔNG XUẤT ĐƯỢC FILE VIDEO, hãy trả về:
-(a) Bảng dựng theo cảnh: mốc giây, clip dùng, vị trí, chữ trên màn hình.
-(b) File phụ đề .SRT theo lời tôi nói.
+ƯU TIÊN SỐ 1 LÀ XUẤT ĐƯỢC FILE MP4: chi tiết bố cục nào khó làm chính xác thì đơn giản hóa (ví dụ đặt VIDEO_PG thành khung nhỏ ở góc dưới clip máy) rồi vẫn xuất video, không dừng lại hỏi. Chỉ khi hoàn toàn không tạo được file video mới trả về bảng dựng theo cảnh và file phụ đề .SRT theo lời tôi nói.
 (c) Hướng dẫn từng bước làm lại trong CapCut trên điện thoại.`;
 }
 function render(){
@@ -268,6 +306,7 @@ function render(){
   const prompt=`Bạn là biên kịch video TikTok. Hãy viết kịch bản chi tiết từng cảnh (góc máy, động tác, lời thoại, chữ trên màn hình, hiệu ứng chuyển cảnh) cho video dọc 9:16 dài khoảng ${t} giây.\n\nNgười quay: ${pg}, nhân viên tại shop ${shop} (${REGIONS[rg].name}). Người quay xuất hiện trước camera, dùng hiệu ứng Lớp phủ + Tách nền của TikTok: các clip có sẵn ghép làm nền, video PG quay riêng đặt lên trên.\nChủ đề: ${p.pillar} · ${p.angle}. Nhạc nền: ${p.music}.\nKhung kịch bản có sẵn (giữ ý chính, có thể viết tự nhiên hơn):\n${sceneTxt}\n\nQuy tắc bắt buộc:\n- ${rv.rule}\n${RULES.map(r=>'- '+r).join('\n')}\n- Giọng văn thân thiện, tự nhiên như người bán hàng nói chuyện với khách quen. Câu ngắn, dễ nói.\n- Không thêm thông tin nào về sản phẩm ngoài khung kịch bản ở trên.\n\nTrả lời bằng bảng: Cảnh | Thời gian | Hình ảnh | Lời thoại | Chữ trên màn hình.`;
   const uniq=[...new Map(beats.filter(b=>b.clip).map(b=>[b.clip.id,b.clip])).values()];
   const brief=aiBrief({sc,beats,uniq,rv,t});
+  const cbrief=capBrief({sc,beats,uniq,rv,t});
   const link=LINKS[rg];
   last={tinh,rg,shop,pg,ma,p};
   $('#out').innerHTML=`
@@ -295,7 +334,7 @@ function render(){
     <p class="ok" id="aiok" hidden>Đã copy lệnh. Dán vào ô chat (bấm giữ → Dán).</p>
     <div class="vids one-vid" style="margin-top:12px"><figure><video style="aspect-ratio:9/16" src="media/mau-ai.mp4" poster="media/mau-ai.jpg" controls playsinline preload="none"></video><figcaption>Video mẫu do AI dựng<small>Kết quả khi làm theo cách 3a</small></figcaption></figure></div>
     <ol class="steps"><li><span>Tải ${uniq.length} clip ở mục 1 và quay video của bạn theo lời thoại mục 2: quay dọc, nói liền một mạch, đứng chỗ sáng.</span></li><li><span>Bấm nút ở trên để copy lệnh và mở công cụ AI:<br><b>ChatGPT:</b> bấm "Copy lệnh + Mở ChatGPT", lệnh được copy sẵn và ChatGPT mở ra.<br><b>CapCut:</b> đăng nhập vào màn hình chính CapCut ➔ Chọn AI Lab.</span></li><li><span>Đính kèm ${uniq.length+1} video theo thứ tự: video bạn quay trước, rồi clip 1, 2, 3 ở mục 1. Dán lệnh vào, bấm gửi.</span></li><li><span>Tải video AI làm xong, xem kỹ: đúng chiều dọc, chữ đủ dấu, hình máy không bị vẽ lại. Lỗi thì nhắn AI sửa tiếp.</span></li><li><span>Đăng TikTok với caption mục 4 (giữ đủ hashtag), rồi ghim bình luận.</span></li></ol>
-    <div class="briefbox">${box('Lệnh cho AI dựng video',brief)}</div>
+    <div class="briefbox">${box('Lệnh cho AI dựng video',brief)}</div><pre class="capbrief" hidden>${esc(cbrief)}</pre>
     <p class="hint" style="margin:6px 0 0">ChatGPT bản miễn phí có giới hạn số file mỗi ngày. Nếu bị báo hết lượt, đợi hôm sau, dùng CapCut hoặc làm theo cách 3b.</p>
   </div>
   <div class="sec"><h3><i>3b</i>Cách quay + đăng clip cơ bản</h3><div class="vids"><figure><video style="aspect-ratio:720/1884" src="media/huong-dan.mp4" poster="media/huong-dan.jpg" controls playsinline preload="none"></video><figcaption>Video hướng dẫn<small>Từ lúc điền web đến khi đăng TikTok</small></figcaption></figure><figure><video style="aspect-ratio:9/16" src="media/mau-coban.mp4" poster="media/mau-coban.jpg" controls playsinline preload="none"></video><figcaption>Video mẫu đã hoàn chỉnh<small>Kết quả khi làm theo cách 3b</small></figcaption></figure></div><ol class="steps">${STEPS(uniq.length).map(s=>`<li><span>${esc(s)}</span></li>`).join('')}</ol></div>
@@ -312,7 +351,7 @@ function render(){
   return true;
 }
 function box(h,txt){return `<div class="copy"><div class="h">${esc(h)}<button type="button" data-c>Copy</button></div><pre>${esc(txt)}</pre></div>`}
-$('#out').addEventListener('click',e=>{const a=e.target.closest('[data-ai]');if(!a)return;let txt=a.closest('.sec').querySelector('.copy pre').textContent;if(a.hasAttribute('data-cap'))txt='Tạo video bằng AI\n'+txt;
+$('#out').addEventListener('click',e=>{const a=e.target.closest('[data-ai]');if(!a)return;let txt=a.closest('.sec').querySelector('.copy pre').textContent;if(a.hasAttribute('data-cap')){const cb=a.closest('.sec').querySelector('.capbrief');if(cb)txt=cb.textContent}
   let p;try{p=navigator.clipboard.writeText(txt).then(()=>{const m=$('#aiok');if(m)m.hidden=false})}catch(_){p=Promise.resolve()}
   if(a.hasAttribute('data-cap')){const ua=navigator.userAgent||'';const and=/Android/i.test(ua),ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
     if(and||ios){e.preventDefault();
