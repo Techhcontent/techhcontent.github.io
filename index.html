@@ -288,8 +288,8 @@ function render(){
   </div>
   <div class="sec"><h3><i>3a</i>Cách quay + dùng AI chỉnh sửa</h3>
     <p class="hint" style="margin:0 0 8px">Muốn video có phụ đề, tiêu đề, chia khung đẹp hơn? Nhờ AI dựng giúp:</p>
-    <div class="acts aiacts"><a class="btn" data-ai href="https://chatgpt.com/" target="_blank" rel="noopener">Copy lệnh + Mở ChatGPT</a><a class="btn alt" data-ai href="https://www.capcut.com/" target="_blank" rel="noopener">Copy lệnh + Mở CapCut</a></div>
-    <p class="hint" style="margin:6px 0 0"><b>CapCut:</b> dành cho trường hợp ChatGPT chỉ tải được tối đa 3 video. Xem hướng dẫn bên dưới, thao tác tương tự ChatGPT.</p>
+    <div class="acts aiacts"><a class="btn" data-ai href="https://chatgpt.com/" target="_blank" rel="noopener">Copy lệnh + Mở ChatGPT</a><a class="btn" data-ai data-cap href="https://www.capcut.com/" target="_blank" rel="noopener">Copy lệnh + Mở CapCut</a></div>
+    <p class="hint" style="margin:6px 0 0"><b style="color:#D7263D">CapCut:</b> dành cho trường hợp ChatGPT chỉ tải được tối đa 3 video. Xem hướng dẫn bên dưới, thao tác tương tự ChatGPT. Trên điện thoại, nút sẽ mở app CapCut; chưa có app thì chuyển sang CH Play / App Store để tải.</p>
     <p class="ok" id="aiok" hidden>Đã copy lệnh. Dán vào ô chat (bấm giữ → Dán).</p>
     <div class="vids one-vid" style="margin-top:12px"><figure><video style="aspect-ratio:9/16" src="media/mau-ai.mp4" poster="media/mau-ai.jpg" controls playsinline preload="none"></video><figcaption>Video mẫu do AI dựng<small>Kết quả khi làm theo cách 3a</small></figcaption></figure></div>
     <ol class="steps"><li><span>Tải ${uniq.length} clip ở mục 1 và quay video của bạn theo lời thoại mục 2: quay dọc, nói liền một mạch, đứng chỗ sáng.</span></li><li><span>Bấm nút ở trên để copy lệnh và mở công cụ AI:<br><b>ChatGPT:</b> bấm "Copy lệnh + Mở ChatGPT", lệnh được copy sẵn và ChatGPT mở ra.<br><b>CapCut:</b> đăng nhập vào màn hình chính CapCut ➔ Chọn AI Lab.</span></li><li><span>Đính kèm ${uniq.length+1} video theo thứ tự: video bạn quay trước, rồi clip 1, 2, 3 ở mục 1. Dán lệnh vào, bấm gửi.</span></li><li><span>Tải video AI làm xong, xem kỹ: đúng chiều dọc, chữ đủ dấu, hình máy không bị vẽ lại. Lỗi thì nhắn AI sửa tiếp.</span></li><li><span>Đăng TikTok với caption mục 4 (giữ đủ hashtag), rồi ghim bình luận.</span></li></ol>
@@ -311,7 +311,13 @@ function render(){
 }
 function box(h,txt){return `<div class="copy"><div class="h">${esc(h)}<button type="button" data-c>Copy</button></div><pre>${esc(txt)}</pre></div>`}
 $('#out').addEventListener('click',e=>{const a=e.target.closest('[data-ai]');if(!a)return;const txt=a.closest('.sec').querySelector('.copy pre').textContent;
-  try{navigator.clipboard.writeText(txt).then(()=>{const m=$('#aiok');if(m)m.hidden=false}).catch(()=>{})}catch(_){}});
+  let p;try{p=navigator.clipboard.writeText(txt).then(()=>{const m=$('#aiok');if(m)m.hidden=false})}catch(_){p=Promise.resolve()}
+  if(a.hasAttribute('data-cap')){const ua=navigator.userAgent||'';const and=/Android/i.test(ua),ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+    if(and||ios){e.preventDefault();
+      const go=and?'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.lemon.lvoverseas;S.browser_fallback_url='+encodeURIComponent('https://play.google.com/store/apps/details?id=com.lemon.lvoverseas')+';end'
+        :'https://apps.apple.com/vn/app/capcut/id1500855883';
+      let done=false;const nav=()=>{if(done)return;done=true;location.href=go};Promise.resolve(p).catch(()=>{}).finally(nav);setTimeout(nav,400)}}
+  Promise.resolve(p).catch(()=>{})});
 $('#out').addEventListener('click',async e=>{const b=e.target.closest('[data-c]');if(!b)return;const pre=b.closest('.copy').querySelector('pre');
   try{await navigator.clipboard.writeText(pre.textContent);b.textContent='Đã copy'}catch(_){const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Bấm giữ để copy'}
   setTimeout(()=>b.textContent='Copy',2000)});
