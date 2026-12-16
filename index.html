@@ -184,15 +184,15 @@ function capBrief({sc,beats,uniq,rv,t}){
   const idx=c=>c?uniq.findIndex(u=>u.id===c.id)+1:1;
   const T=x=>`"${String(x||'').trim()}"`;
   const L=[];
-  L.push(`1) Mở đầu: VIDEO_PG toàn màn hình. Chữ lớn giữa màn hình: ${T(sc[0].txt)}\n   (Lời tham khảo: ${T(sc[0].say)})`);
+  L.push(`1) Mở đầu: VIDEO_PG toàn màn hình. Tiêu đề: ${T(sc[0].txt)}\n   (Lời tham khảo: ${T(sc[0].say)})`);
   beats.forEach((b,i)=>{const x=sc[i+1];
-    L.push(`${i+2}) CLIP_${idx(b.clip)} ở phần trên (hoặc toàn màn hình), VIDEO_PG đặt khung nhỏ ở góc dưới. Tiêu đề: ${T(x.txt)}\n   (Lời tham khảo: ${T(x.say)})`)});
+    L.push(`${i+2}) CLIP_${idx(b.clip)} toàn màn hình (giọng VIDEO_PG vẫn chạy bên dưới). Tiêu đề: ${T(x.txt)}\n   (Lời tham khảo: ${T(x.say)})`)});
   const e=sc[sc.length-1];
-  L.push(`${sc.length}) Kết: VIDEO_PG toàn màn hình. Chữ lớn: ${T(e.txt)}, dòng nhỏ: "Bình luận bên dưới nha".\n   (Lời tham khảo: ${T(e.say)})`);
+  L.push(`${sc.length}) Kết: VIDEO_PG toàn màn hình. Tiêu đề: ${T(e.txt)}, dòng nhỏ: "Bình luận bên dưới nha".\n   (Lời tham khảo: ${T(e.say)})`);
   return `Tạo video bằng AI
 Dựng giúp tôi 1 video TikTok dọc 9:16 từ ${uniq.length+1} video đính kèm và XUẤT VIDEO luôn. Làm luôn, không hỏi lại. Không cần ảnh xem trước, không cần bảng dựng hay file phụ đề.
 
-ƯU TIÊN SỐ 1: LUÔN XUẤT ĐƯỢC VIDEO. Bố cục bên dưới chỉ là gợi ý: phần nào công cụ không làm chính xác được thì dùng cách gần nhất có sẵn (ví dụ lồng VIDEO_PG thành khung nhỏ trên clip máy, hoặc xen kẽ VIDEO_PG và clip máy toàn màn hình), rồi vẫn xuất video.
+ƯU TIÊN SỐ 1: LUÔN XUẤT ĐƯỢC VIDEO. Dựng theo kiểu đơn giản nhất: xen kẽ VIDEO_PG và clip máy, mỗi lúc chỉ 1 video toàn màn hình.
 
 VIDEO ĐÍNH KÈM (theo thứ tự; lẫn thứ tự thì tự nhận ra theo mô tả):
 - VIDEO_PG: tôi tự quay, nói theo kịch bản bên dưới.
@@ -208,10 +208,18 @@ CÁC CẢNH (theo thứ tự lời nói, chia cảnh theo câu nói thực tế)
 ${L.join('\n')}
 Clip máy ngắn hơn cảnh thì làm chậm hoặc lặp lại, không để khung đen.
 
-CHỮ VÀ PHỤ ĐỀ:
-- Phụ đề tự động theo lời nói thực tế, chữ trắng viền đen, dễ đọc, đủ dấu tiếng Việt.
-- Tiêu đề mỗi cảnh chữ đậm, in hoa, có thể tô xanh nhạt (#9DC0F2) cho ý chính.
-- Không để chữ che mặt người hay máy.
+HÌNH ẢNH (bắt buộc):
+- KHÔNG chồng video lên video: không lồng khung, không picture-in-picture, không đặt clip nhỏ trên nền VIDEO_PG. Mỗi thời điểm chỉ có 1 video trên màn hình.
+- Mọi video phủ kín khung dọc 9:16 (phóng to rồi cắt giữa cho vừa). Không để lộ nền, viền đen, viền mờ hay video khác phía sau.
+
+TIÊU ĐỀ (chữ lớn):
+- Đặt ở phần trên màn hình, tối đa 2 dòng, cỡ chữ vừa phải (chiều cao chữ khoảng 5–6% chiều cao màn hình), chữ đậm, in hoa, trắng viền đen.
+- KHÔNG BAO GIỜ ngắt dòng giữa một chữ (ví dụ "PHỒNG" không được tách thành "PHỒ" và "NG"). Chỉ xuống dòng ở khoảng trắng giữa hai chữ. Tiêu đề dài thì giảm cỡ chữ cho vừa 2 dòng.
+- Font hiển thị không được emoji thì bỏ emoji.
+
+PHỤ ĐỀ:
+- Phụ đề theo lời nói thực tế, đặt ở khoảng 75% chiều cao màn hình, mỗi lần tối đa 6–7 chữ, 1–2 dòng, chữ trắng viền đen, đủ dấu tiếng Việt, cũng không ngắt giữa chữ.
+- Tiêu đề và phụ đề không đè lên nhau, không che mặt người hay máy.
 
 QUY TẮC:
 - Không vẽ lại, tạo mới hay làm biến dạng chiếc điện thoại và khuôn mặt người. Chỉ cắt, ghép, xoay, thu phóng, thêm chữ.
@@ -277,7 +285,7 @@ ${RULES.map(r=>'- '+r).join('\n')}
 KIỂM TRA TRƯỚC KHI GỬI (tự kiểm tra, không cần gửi ảnh xem trước):
 Đúng chiều dọc, không méo, chữ đủ dấu, không chữ nào đè lên mặt người hay máy. Nếu sai, tự sửa rồi mới gửi.
 
-ƯU TIÊN SỐ 1 LÀ XUẤT ĐƯỢC FILE MP4: chi tiết bố cục nào khó làm chính xác thì đơn giản hóa (ví dụ đặt VIDEO_PG thành khung nhỏ ở góc dưới clip máy) rồi vẫn xuất video, không dừng lại hỏi. Chỉ khi hoàn toàn không tạo được file video mới trả về bảng dựng theo cảnh và file phụ đề .SRT theo lời tôi nói.
+ƯU TIÊN SỐ 1 LÀ XUẤT ĐƯỢC FILE MP4: chi tiết bố cục nào khó làm chính xác thì đơn giản hóa (ví dụ chuyển cảnh chia màn hình thành clip máy toàn màn hình, giọng VIDEO_PG vẫn chạy; không lồng video nhỏ đè lên video khác) rồi vẫn xuất video, không dừng lại hỏi. Chỉ khi hoàn toàn không tạo được file video mới trả về bảng dựng theo cảnh và file phụ đề .SRT theo lời tôi nói.
 (c) Hướng dẫn từng bước làm lại trong CapCut trên điện thoại.`;
 }
 function render(){
