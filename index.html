@@ -182,7 +182,9 @@ function split2(s){s=String(s||'').replace(/[“”"]/g,'').trim();
 function capBrief({sc,beats,uniq,rv,t}){
   const cn=uniq.map((c,i)=>`- CLIP_${i+1}: ${c.d}.`).join('\n');
   const idx=c=>c?uniq.findIndex(u=>u.id===c.id)+1:1;
-  const T=x=>`"${String(x||'').trim()}"`;
+  const T=x=>{const t=String(x||'').trim().replace(/\s+/g,' ');if(t.length<=16)return `"${t}" (1 dòng)`;
+    const w=t.split(' ');let best=1,bd=1e9;for(let k=1;k<w.length;k++){const a=w.slice(0,k).join(' ').length,b=w.slice(k).join(' ').length,d=Math.max(a,b);if(d<bd){bd=d;best=k}}
+    return `"${w.slice(0,best).join(' ')}" / "${w.slice(best).join(' ')}" (2 dòng, xuống dòng đúng chỗ dấu /)`};
   const L=[];
   L.push(`1) Mở đầu: VIDEO_PG toàn màn hình. Tiêu đề: ${T(sc[0].txt)}\n   (Lời tham khảo: ${T(sc[0].say)})`);
   beats.forEach((b,i)=>{const x=sc[i+1];
@@ -224,14 +226,18 @@ FONT CHỮ (rất quan trọng):
 TIÊU ĐỀ (chữ lớn):
 - Đặt ở phần trên màn hình, tối đa 2 dòng, chữ đậm, cỡ vừa phải (cao khoảng 5–6% màn hình), viền đen hoặc bóng đổ cho dễ đọc.
 - Màu: dòng 1 trắng, dòng 2 (ý chính) màu xanh nhạt #9DC0F2. Tiêu đề hiện ra với hiệu ứng phóng nhẹ hoặc bật lên.
-- KHÔNG BAO GIỜ ngắt dòng giữa một chữ (ví dụ "PHỒNG" không được tách thành "PHỒ" và "NG"). Chỉ xuống dòng ở khoảng trắng; tiêu đề dài thì giảm cỡ chữ.
+- Tiêu đề đã được chia dòng sẵn (dấu / là chỗ xuống dòng): gõ đúng từng dòng như vậy, tự xuống dòng bằng phím Enter, không để chữ tự tràn dòng.
+- Khung chữ rộng 90% màn hình, căn giữa. Nếu 1 dòng vẫn không vừa thì GIẢM CỠ CHỮ, tuyệt đối không ngắt dòng giữa một chữ (ví dụ "thấy" không được tách thành "th" và "ấy").
 - Font không hiển thị được emoji thì bỏ emoji.
 
 PHỤ ĐỀ:
-- Theo lời nói thực tế, mỗi lần tối đa 6–7 chữ, 1–2 dòng, chữ trắng đậm viền đen, cùng font với tiêu đề.
+- Theo lời nói thực tế, chữ trắng đậm viền đen, cùng font với tiêu đề, cỡ nhỏ hơn tiêu đề.
+- MỖI PHỤ ĐỀ CHỈ 1 DÒNG, tối đa 4 chữ (khoảng 18 ký tự). Câu dài thì chia thành nhiều phụ đề ngắn hiện nối tiếp nhau theo lời nói. Không để phụ đề tự xuống dòng, không ngắt giữa một chữ (ví dụ "thấy" không được tách thành "th" và "ấy").
+- Khung phụ đề rộng 90% màn hình, căn giữa.
 - Mỗi câu tô 1–2 từ khóa màu #9DC0F2 (hoặc vàng).
 - Cảnh chỉ có VIDEO_PG: phụ đề ở khoảng 72% chiều cao. Cảnh có khung nhỏ: phụ đề ở khoảng 58% chiều cao, nằm trên khung nhỏ, không đè lên khung.
-- Tiêu đề, phụ đề không đè lên nhau, không che mặt người hay máy, không ngắt giữa chữ.
+- Tiêu đề, phụ đề không đè lên nhau, không che mặt người hay máy.
+- Trước khi xuất, xem lại toàn bộ chữ: chữ nào bị tách đôi hoặc rớt dòng thì sửa (giảm cỡ chữ hoặc chia ngắn lại) rồi mới xuất.
 
 CHUYỂN CẢNH: cắt thẳng hoặc trượt/phóng nhẹ, nhanh.
 
