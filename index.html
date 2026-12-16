@@ -195,12 +195,14 @@ function aiBrief({sc,beats,uniq,rv,t}){
   return `Bạn là editor video TikTok chuyên nghiệp. Hãy dựng video bằng code (ffmpeg hoặc moviepy) và xuất file MP4 cho tôi tải về.
 
 TÔI GỬI ${uniq.length+1} VIDEO (đính kèm theo thứ tự này; nếu thứ tự lẫn lộn, hãy nhận ra từng video theo mô tả):
-- VIDEO_PG: tôi tự quay, nói theo kịch bản bên dưới.
+- VIDEO_PG: tôi tự quay, nói theo kịch bản bên dưới (có thể nói khác kịch bản vài chữ).
 ${cn}
 
 BƯỚC 0 – KIỂM TRA TRƯỚC KHI DỰNG (bắt buộc):
 - Video quay bằng điện thoại có thông tin xoay (rotation metadata). Đọc thông tin này và xoay mọi video về đúng chiều dọc trước khi dựng (ffmpeg: không tắt autorotate; moviepy: đọc rotation rồi xoay lại).
-- Nghe VIDEO_PG, ghi lại mốc thời gian bắt đầu/kết thúc của từng câu thoại bên dưới. Dùng các mốc này để chia cảnh, không dùng mốc cố định.
+- Nghe VIDEO_PG, chép lại LỜI TÔI THỰC SỰ NÓI kèm mốc thời gian bắt đầu/kết thúc từng câu. Dùng các mốc này để chia cảnh, không dùng mốc cố định.
+- Lời nói thực tế có thể lệch kịch bản vài chỗ (đổi vài chữ, đổi cách xưng hô, thêm/bớt từ, đảo thứ tự). Đây là bình thường: KHÔNG dừng lại hỏi, KHÔNG báo lỗi, cứ dựng tiếp.
+- Khi có chênh lệch, LUÔN dùng lời thoại thực tế trong bản ghi âm để dựng: phụ đề ghi đúng lời tôi nói, không ghi theo kịch bản. Ghép từng câu đã nghe với cảnh có câu gần nghĩa nhất. Câu kịch bản nào tôi không nói thì bỏ hoặc gộp cảnh đó vào cảnh kế; câu nào tôi nói thêm thì gộp vào cảnh gần nhất.
 - Dùng font không chân, đậm, hỗ trợ đủ dấu tiếng Việt (ví dụ Be Vietnam Pro, Montserrat, Roboto, Noto Sans). Kiểm tra chữ có dấu hiển thị đúng. Nếu font không hiện được emoji thì bỏ emoji, không để ô vuông.
 
 ĐẦU RA: 1 video dọc 1080x1920, 30fps, dài theo lời nói (khoảng ${t}–${t+5} giây), giữ nguyên giọng nói của VIDEO_PG, tắt hẳn âm thanh gốc của các CLIP, không chèn nhạc.
@@ -214,12 +216,12 @@ BỐ CỤC:
      · Bên phải (từ x=470 đến x=1045): tiêu đề cảnh 2 dòng (dòng 1 trắng cỡ 44, dòng 2 màu #9DC0F2 cỡ 64, in hoa, đậm, tự xuống dòng nếu dài), bên dưới là phụ đề.
   · Không đặt chữ đè lên clip máy, trừ nhãn nhỏ ở góc.
 
-CÁC CẢNH (theo câu thoại):
+CÁC CẢNH (theo câu thoại; "Lời" là kịch bản để tham khảo, lời thực tế có thể khác vài chữ):
 ${L.join('\n')}
 Nếu clip máy ngắn hơn cảnh: làm chậm nhẹ hoặc lặp lại, không để khung đen.
 
 PHỤ ĐỀ (mọi cảnh):
-- Chạy theo lời nói, mỗi lần hiện tối đa 6–7 chữ, khớp mốc thời gian đã ghi ở Bước 0.
+- Chạy theo lời nói thực tế trong VIDEO_PG (không theo kịch bản), mỗi lần hiện tối đa 6–7 chữ, khớp mốc thời gian đã ghi ở Bước 0.
 - Chữ trắng, đậm, cỡ 40–46, có viền tối hoặc bóng đổ cho dễ đọc.
 - Tự chọn 1–2 từ khóa quan trọng mỗi câu, tô màu #9DC0F2.
 - Kiểu A: phụ đề ở khoảng 72% chiều cao màn hình. Kiểu B: phụ đề ở phần bên phải dải dưới, dưới tiêu đề.
