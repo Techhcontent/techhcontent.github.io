@@ -314,9 +314,14 @@ $('#out').addEventListener('click',e=>{const a=e.target.closest('[data-ai]');if(
   let p;try{p=navigator.clipboard.writeText(txt).then(()=>{const m=$('#aiok');if(m)m.hidden=false})}catch(_){p=Promise.resolve()}
   if(a.hasAttribute('data-cap')){const ua=navigator.userAgent||'';const and=/Android/i.test(ua),ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
     if(and||ios){e.preventDefault();
-      const go=and?'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.lemon.lvoverseas;S.browser_fallback_url='+encodeURIComponent('https://play.google.com/store/apps/details?id=com.lemon.lvoverseas')+';end'
-        :'https://apps.apple.com/vn/app/capcut/id1500855883';
-      let done=false;const nav=()=>{if(done)return;done=true;location.href=go};Promise.resolve(p).catch(()=>{}).finally(nav);setTimeout(nav,400)}}
+      const PLAY='https://play.google.com/store/apps/details?id=com.lemon.lvoverseas',STORE='https://apps.apple.com/vn/app/capcut/id1500855883';
+      const inApp=/FBAN|FBAV|FB_IAB|Instagram|Zalo|Line\/|; wv\)|MicroMessenger|TikTok|musical_ly|Bytedance/i.test(ua);
+      const open=()=>{
+        if(and&&!inApp){location.href='intent://#Intent;scheme=capcut;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.lemon.lvoverseas;S.browser_fallback_url='+encodeURIComponent(PLAY)+';end';return}
+        let left=false;const off=()=>{if(document.hidden)left=true};document.addEventListener('visibilitychange',off);window.addEventListener('pagehide',()=>{left=true},{once:true});window.addEventListener('blur',()=>{left=true},{once:true});
+        location.href='capcut://';
+        setTimeout(()=>{document.removeEventListener('visibilitychange',off);if(!left&&!document.hidden)location.href=and?PLAY:STORE},1800)};
+      let done=false;const nav=()=>{if(done)return;done=true;open()};Promise.resolve(p).catch(()=>{}).finally(nav);setTimeout(nav,400)}}
   Promise.resolve(p).catch(()=>{})});
 $('#out').addEventListener('click',async e=>{const b=e.target.closest('[data-c]');if(!b)return;const pre=b.closest('.copy').querySelector('pre');
   try{await navigator.clipboard.writeText(pre.textContent);b.textContent='Đã copy'}catch(_){const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Bấm giữ để copy'}
