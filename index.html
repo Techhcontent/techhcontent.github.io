@@ -310,7 +310,7 @@ function render(){
   return true;
 }
 function box(h,txt){return `<div class="copy"><div class="h">${esc(h)}<button type="button" data-c>Copy</button></div><pre>${esc(txt)}</pre></div>`}
-$('#out').addEventListener('click',e=>{const a=e.target.closest('[data-ai]');if(!a)return;const txt=a.closest('.sec').querySelector('.copy pre').textContent;
+$('#out').addEventListener('click',e=>{const a=e.target.closest('[data-ai]');if(!a)return;let txt=a.closest('.sec').querySelector('.copy pre').textContent;if(a.hasAttribute('data-cap'))txt='Tạo video bằng AI\n'+txt;
   let p;try{p=navigator.clipboard.writeText(txt).then(()=>{const m=$('#aiok');if(m)m.hidden=false})}catch(_){p=Promise.resolve()}
   if(a.hasAttribute('data-cap')){const ua=navigator.userAgent||'';const and=/Android/i.test(ua),ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
     if(and||ios){e.preventDefault();
