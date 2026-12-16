@@ -186,13 +186,13 @@ function capBrief({sc,beats,uniq,rv,t}){
   const L=[];
   L.push(`1) Mở đầu: VIDEO_PG toàn màn hình. Tiêu đề: ${T(sc[0].txt)}\n   (Lời tham khảo: ${T(sc[0].say)})`);
   beats.forEach((b,i)=>{const x=sc[i+1];
-    L.push(`${i+2}) CLIP_${idx(b.clip)} toàn màn hình (giọng VIDEO_PG vẫn chạy bên dưới). Tiêu đề: ${T(x.txt)}\n   (Lời tham khảo: ${T(x.say)})`)});
+    L.push(`${i+2}) Nền CLIP_${idx(b.clip)} toàn màn hình + khung nhỏ VIDEO_PG góc dưới phải. Tiêu đề: ${T(x.txt)}\n   (Lời tham khảo: ${T(x.say)})`)});
   const e=sc[sc.length-1];
   L.push(`${sc.length}) Kết: VIDEO_PG toàn màn hình. Tiêu đề: ${T(e.txt)}, dòng nhỏ: "Bình luận bên dưới nha".\n   (Lời tham khảo: ${T(e.say)})`);
   return `Tạo video bằng AI
 Dựng giúp tôi 1 video TikTok dọc 9:16 từ ${uniq.length+1} video đính kèm và XUẤT VIDEO luôn. Làm luôn, không hỏi lại. Không cần ảnh xem trước, không cần bảng dựng hay file phụ đề.
 
-ƯU TIÊN SỐ 1: LUÔN XUẤT ĐƯỢC VIDEO. Dựng theo kiểu đơn giản nhất: xen kẽ VIDEO_PG và clip máy, mỗi lúc chỉ 1 video toàn màn hình.
+ƯU TIÊN SỐ 1: LUÔN XUẤT ĐƯỢC VIDEO. Phần nào không làm đúng được thì làm cách gần nhất trong mục HÌNH ẢNH, rồi vẫn xuất video.
 
 VIDEO ĐÍNH KÈM (theo thứ tự; lẫn thứ tự thì tự nhận ra theo mô tả):
 - VIDEO_PG: tôi tự quay, nói theo kịch bản bên dưới.
@@ -209,17 +209,31 @@ ${L.join('\n')}
 Clip máy ngắn hơn cảnh thì làm chậm hoặc lặp lại, không để khung đen.
 
 HÌNH ẢNH (bắt buộc):
-- KHÔNG chồng video lên video: không lồng khung, không picture-in-picture, không đặt clip nhỏ trên nền VIDEO_PG. Mỗi thời điểm chỉ có 1 video trên màn hình.
-- Mọi video phủ kín khung dọc 9:16 (phóng to rồi cắt giữa cho vừa). Không để lộ nền, viền đen, viền mờ hay video khác phía sau.
+- Cảnh mở đầu và cảnh kết: chỉ có VIDEO_PG, phủ kín toàn màn hình.
+- Các cảnh giữa có đúng 2 lớp:
+  · Lớp dưới (nền): clip máy phủ kín toàn màn hình 9:16 (phóng to rồi cắt giữa, không méo).
+  · Lớp trên: 1 khung nhỏ VIDEO_PG (thấy mặt tôi) ở góc dưới bên phải, rộng khoảng 35% chiều ngang màn hình, tỉ lệ dọc, cách mép khoảng 4%, bo góc, viền màu #9DC0F2.
+- TUYỆT ĐỐI KHÔNG để VIDEO_PG làm nền phía sau clip máy, không thu nhỏ clip máy thành khung. Không để lộ viền đen, nền mờ hay lớp video thứ ba.
+- Nếu không làm được khung nhỏ thì để clip máy toàn màn hình (giọng tôi vẫn chạy) và vẫn xuất video.
+
+FONT CHỮ (rất quan trọng):
+- Dùng 1 font duy nhất có đủ dấu tiếng Việt cho mọi chữ trong video, ví dụ Be Vietnam Pro, Roboto, Montserrat hoặc Noto Sans (bản đậm).
+- Chữ có dấu (Ể, Ụ, Ằ, Ố, Ữ…) phải cùng font, cùng cỡ với chữ không dấu. Không dùng font chỉ có chữ tiếng Anh (font đó làm chữ có dấu bị đổi sang font khác).
+- Nếu chữ IN HOA có dấu bị lỗi thì viết chữ thường có viết hoa chữ đầu thay cho in hoa.
 
 TIÊU ĐỀ (chữ lớn):
-- Đặt ở phần trên màn hình, tối đa 2 dòng, cỡ chữ vừa phải (chiều cao chữ khoảng 5–6% chiều cao màn hình), chữ đậm, in hoa, trắng viền đen.
-- KHÔNG BAO GIỜ ngắt dòng giữa một chữ (ví dụ "PHỒNG" không được tách thành "PHỒ" và "NG"). Chỉ xuống dòng ở khoảng trắng giữa hai chữ. Tiêu đề dài thì giảm cỡ chữ cho vừa 2 dòng.
-- Font hiển thị không được emoji thì bỏ emoji.
+- Đặt ở phần trên màn hình, tối đa 2 dòng, chữ đậm, cỡ vừa phải (cao khoảng 5–6% màn hình), viền đen hoặc bóng đổ cho dễ đọc.
+- Màu: dòng 1 trắng, dòng 2 (ý chính) màu xanh nhạt #9DC0F2. Tiêu đề hiện ra với hiệu ứng phóng nhẹ hoặc bật lên.
+- KHÔNG BAO GIỜ ngắt dòng giữa một chữ (ví dụ "PHỒNG" không được tách thành "PHỒ" và "NG"). Chỉ xuống dòng ở khoảng trắng; tiêu đề dài thì giảm cỡ chữ.
+- Font không hiển thị được emoji thì bỏ emoji.
 
 PHỤ ĐỀ:
-- Phụ đề theo lời nói thực tế, đặt ở khoảng 75% chiều cao màn hình, mỗi lần tối đa 6–7 chữ, 1–2 dòng, chữ trắng viền đen, đủ dấu tiếng Việt, cũng không ngắt giữa chữ.
-- Tiêu đề và phụ đề không đè lên nhau, không che mặt người hay máy.
+- Theo lời nói thực tế, mỗi lần tối đa 6–7 chữ, 1–2 dòng, chữ trắng đậm viền đen, cùng font với tiêu đề.
+- Mỗi câu tô 1–2 từ khóa màu #9DC0F2 (hoặc vàng).
+- Cảnh chỉ có VIDEO_PG: phụ đề ở khoảng 72% chiều cao. Cảnh có khung nhỏ: phụ đề ở khoảng 58% chiều cao, nằm trên khung nhỏ, không đè lên khung.
+- Tiêu đề, phụ đề không đè lên nhau, không che mặt người hay máy, không ngắt giữa chữ.
+
+CHUYỂN CẢNH: cắt thẳng hoặc trượt/phóng nhẹ, nhanh.
 
 QUY TẮC:
 - Không vẽ lại, tạo mới hay làm biến dạng chiếc điện thoại và khuôn mặt người. Chỉ cắt, ghép, xoay, thu phóng, thêm chữ.
