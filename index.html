@@ -317,7 +317,7 @@ $('#out').addEventListener('click',e=>{const a=e.target.closest('[data-ai]');if(
       const PLAY='https://play.google.com/store/apps/details?id=com.lemon.lvoverseas',STORE='https://apps.apple.com/vn/app/capcut/id1500855883';
       const inApp=/FBAN|FBAV|FB_IAB|Instagram|Zalo|Line\/|; wv\)|MicroMessenger|TikTok|musical_ly|Bytedance/i.test(ua);
       const open=()=>{
-        if(and&&!inApp){location.href='intent://#Intent;scheme=capcut;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.lemon.lvoverseas;S.browser_fallback_url='+encodeURIComponent(PLAY)+';end';return}
+        if(and&&!inApp){location.href='intent://#Intent;scheme=capcut;package=com.lemon.lvoverseas;S.browser_fallback_url='+encodeURIComponent(PLAY)+';end';return}
         let left=false;const off=()=>{if(document.hidden)left=true};document.addEventListener('visibilitychange',off);window.addEventListener('pagehide',()=>{left=true},{once:true});window.addEventListener('blur',()=>{left=true},{once:true});
         location.href='capcut://';
         setTimeout(()=>{document.removeEventListener('visibilitychange',off);if(!left&&!document.hidden)location.href=and?PLAY:STORE},1800)};
