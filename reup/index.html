@@ -104,8 +104,8 @@ footer{max-width:760px;margin:0 auto;padding:0 18px 30px;color:var(--muted);font
     <div class="grid">
       <label>Tỉnh<select id="tinh"></select></label>
       <label>Miền<select id="mien" disabled title="Tự hiện theo Tỉnh"><option value="">Tự hiện khi chọn Tỉnh</option><option>Miền Bắc</option><option>Miền Trung</option><option>Miền Đông, HCM</option><option>Miền MEKONG</option></select></label>
-      <label>Tên nhân viên<input id="ten" autocomplete="name" placeholder="VD: Nguyễn Văn A"></label>
-      <label>Mã nhân viên<input id="ma" inputmode="numeric" placeholder="VD: 19050174"></label>
+      <label>Tên Trainer<input id="ten" autocomplete="name" placeholder="VD: Nguyễn Văn A"></label>
+      <label>Mã Trainer<input id="ma" inputmode="numeric" placeholder="VD: 19050174"></label>
       <label>Tài khoản TikTok<input id="tk" autocapitalize="off" autocomplete="off" placeholder="@tentaikhoan"></label>
       <label>Link TikTok<input id="lk" type="url" inputmode="url" autocapitalize="off" placeholder="https://www.tiktok.com/@tentaikhoan"></label>
     </div>
@@ -144,7 +144,7 @@ $('#info').addEventListener('submit',async e=>{
   e.preventDefault();
   let tk=$('#tk').value.trim().replace(/\s+/g,'');if(tk&&!tk.startsWith('@'))tk='@'+tk;$('#tk').value=tk;
   const d={type:'trainer',tinh:tinhNow(),mien:TINH_MIEN[tinhNow()]||'',ten:$('#ten').value.trim(),ma:$('#ma').value.trim(),tk,link:$('#lk').value.trim(),tag:tagTinh(tinhNow())};
-  if(!d.tinh||!d.ten||!d.ma||!d.tk||!d.link){say('Bạn điền đủ Tỉnh, tên, mã nhân viên, tài khoản và link TikTok nha.');return}
+  if(!d.tinh||!d.ten||!d.ma||!d.tk||!d.link){say('Bạn điền đủ Tỉnh, tên Trainer, mã Trainer, tài khoản và link TikTok nha.');return}
   if(!/^https?:\/\/\S*tiktok\.com\//i.test(d.link)){say('Link TikTok phải bắt đầu bằng https://…tiktok.com/ nha.');return}
   for(const k of ['tinh','ten','ma','tk','lk'])store.set('tr_'+k,$('#'+k).value);
   const b=$('#send'),old=b.textContent;b.disabled=true;b.textContent='Đang gửi…';
