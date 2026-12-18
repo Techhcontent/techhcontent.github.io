@@ -23,6 +23,16 @@ button,input,select{font:inherit}
 button{cursor:pointer}
 a{color:var(--deep)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.tb{border:1px solid var(--line,#d6e2f2);border-radius:12px;padding:12px;margin:10px 0}
+.tbh{font-weight:700;margin-bottom:4px}
+.tbup{display:flex;align-items:center;justify-content:center;border:2px dashed #7fa6d9;border-radius:12px;padding:12px;font-weight:700;color:#1d4f91;cursor:pointer;background:#f5f9ff;margin-bottom:8px}
+.tbup input{display:none}
+#tbcv{width:100%;max-width:360px;height:auto;display:block;margin:0 auto;border-radius:12px;background:#163f78;touch-action:none}
+.tbrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:8px}
+.tbrow label,.tbl{display:block;font-size:13px;font-weight:600;margin-top:8px}
+.tbrow input{width:100%}.tbl input{width:100%;font:inherit;font-size:16px;padding:9px 10px;border:1px solid #c9d5e6;border-radius:10px;margin-top:4px}
+.tbdl{display:block;width:100%;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:800;color:#fff;background:#1d5fb4;margin-top:10px;cursor:pointer}
+#tbout{width:100%;max-width:360px;display:block;margin:10px auto 0;border-radius:12px}
 </style>
 </head>
 <body>
@@ -136,6 +146,7 @@ ol.steps li::before{content:counter(s);display:grid;place-items:center;width:26p
 </style>
 
 <script src="content.js"></script>
+<script src="thumb.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -367,7 +378,20 @@ function render(){
   </div>
   <div class="sec"><h3><i>3b</i>Cách quay + đăng clip cơ bản</h3><div class="vids"><figure><video style="aspect-ratio:720/1884" src="media/huong-dan.mp4" poster="media/huong-dan.jpg" controls playsinline preload="none"></video><figcaption>Video hướng dẫn<small>Từ lúc điền web đến khi đăng TikTok</small></figcaption></figure><figure><video style="aspect-ratio:9/16" src="media/mau-coban.mp4" poster="media/mau-coban.jpg" controls playsinline preload="none"></video><figcaption>Video mẫu đã hoàn chỉnh<small>Kết quả khi làm theo cách 3b</small></figcaption></figure></div><ol class="steps">${STEPS(uniq.length).map(s=>`<li><span>${esc(s)}</span></li>`).join('')}</ol></div>
   <div class="sec"><h3><i>4</i>Đăng bài</h3>
-    ${box('Caption + hashtag',cap)}${box('Bình luận để ghim',pin)}${box('Khi khách hỏi giá, ngày bán',reply)}
+    ${box('Caption + hashtag',cap)}
+    <div class="tb"><div class="tbh">Ảnh bìa TikTok</div>
+      <p class="hint" style="margin:0 0 8px">Chọn ảnh chân dung của bạn, web tự tách người, làm mờ nền và ghép chữ theo bài. Ảnh chỉ xử lý trên máy bạn.</p>
+      <label class="tbup"><input type="file" id="tbfile" accept="image/*">📷 Chọn ảnh chân dung</label>
+      <canvas id="tbcv" width="1080" height="1440"></canvas>
+      <p class="hint" id="tbst" style="margin:6px 0 0"></p>
+      <div class="tbrow"><label>Phóng to<input type="range" id="tbzoom" min="100" max="220" value="115"></label><label>Lên / xuống<input type="range" id="tbposy" min="-30" max="30" value="0"></label></div>
+      <label class="tbl">Dòng 1 (trong khung)<input type="text" id="tbl1"></label>
+      <label class="tbl">Dòng 2 (ý chính)<input type="text" id="tbl2"></label>
+      <button type="button" class="tbdl" id="tbdl">⬇ Tải ảnh bìa</button>
+      <p class="hint" id="tbst2" style="margin:6px 0 0"></p>
+      <img id="tbout" alt="Ảnh bìa đã tạo" hidden>
+    </div>
+    ${box('Bình luận để ghim',pin)}${box('Khi khách hỏi giá, ngày bán',reply)}
   </div>
   <div class="sec"><h3><i>5</i>Muốn làm kỹ kịch bản thoại hơn với AI</h3>
     <p class="hint" style="margin:0 0 6px">Copy đoạn dưới, dán vào ChatGPT, Gemini hoặc Claude để được kịch bản chi tiết hơn. Prompt đã có sẵn các quy tắc.</p>
@@ -375,6 +399,7 @@ function render(){
   </div>
   <p class="foot">Kịch bản được trộn theo tên shop, nên mỗi shop nhận một phiên bản khác nhau. Lịch 15–31/12.</p>`;
   $('#out').hidden=false;
+  if(window.TB)TB.init({l1:hook.text,l2:p.angle,tag:'OPPO · '+TB.titleCase(tinh)});
   $('#rs').onclick=()=>{salt++;render();$('#out').scrollIntoView({behavior:'smooth'})};
   return true;
 }
