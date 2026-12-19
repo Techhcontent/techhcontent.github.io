@@ -24,6 +24,8 @@ main{max-width:760px;margin:-46px auto 0;padding:0 14px 40px;position:relative;z
 .steps b{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:9px;background:linear-gradient(140deg,var(--blue),var(--deep));color:#fff;font-size:13px;margin-bottom:6px}
 .note{margin:12px 0 0;font-size:13px;color:var(--muted);line-height:1.5}
 .note strong{color:var(--ink)}
+.fwarn{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#fff4e5;border:1px solid #f5b971;color:#7a4300;font-size:14px;line-height:1.5}
+.fwarn strong{color:#c2410c}
 h2{font-size:20px;margin:26px 2px 10px;display:flex;align-items:center;gap:10px}
 h2 i{font-style:normal;display:flex;align-items:center;justify-content:center;min-width:34px;height:34px;padding:0 8px;border-radius:11px;background:linear-gradient(140deg,var(--blue),var(--deep));color:#fff;font-size:15px;box-shadow:0 4px 12px rgba(44,87,168,.3)}
 .days{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
@@ -110,6 +112,7 @@ footer{max-width:760px;margin:0 auto;padding:0 18px 30px;color:var(--muted);font
       <label>Link TikTok<input id="lk" type="url" inputmode="url" autocapitalize="off" placeholder="https://www.tiktok.com/@tentaikhoan"></label>
     </div>
     <p class="tagp">Hashtag tỉnh của bạn: <b id="tagv">chọn Tỉnh để xem</b></p>
+    <p class="fwarn"><strong>Lưu ý:</strong> Chỉ điền thông tin link TikTok Reup <strong>1 lần</strong>, nếu có chỉnh sửa thì điền lại. Nếu điền nhiều lần, hệ thống sẽ ghi nhận sai Tài khoản khu vực.</p>
     <button class="btn" type="submit" id="send">Gửi thông tin</button>
     <p class="msg" id="msg" hidden></p>
   </form>
