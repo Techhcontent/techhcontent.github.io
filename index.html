@@ -31,6 +31,7 @@ a{color:var(--deep)}
 .tbrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:8px}
 .tbrow label,.tbl{display:block;font-size:13px;font-weight:600;margin-top:8px}
 .tbrow input{width:100%}.tbl input{width:100%;font:inherit;font-size:16px;padding:9px 10px;border:1px solid #c9d5e6;border-radius:10px;margin-top:4px}
+.tbs{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 8px;font-size:14px}.tbs span{font-weight:700;margin-right:2px}.tbs button{flex:1;min-width:84px;border:1.5px solid #8db6ee;background:#fff;color:#1d5fb4;border-radius:999px;padding:7px 10px;font:inherit;font-weight:700;cursor:pointer}.tbs button.on{background:#1d5fb4;border-color:#1d5fb4;color:#fff}
 .tbdl{display:block;width:100%;border:0;border-radius:12px;padding:12px;font:inherit;font-weight:800;color:#fff;background:#1d5fb4;margin-top:10px;cursor:pointer}
 #tbout{width:100%;max-width:360px;display:block;margin:10px auto 0;border-radius:12px}
 </style>
@@ -380,13 +381,14 @@ function render(){
   <div class="sec"><h3><i>4</i>Đăng bài</h3>
     ${box('Caption + hashtag',cap)}
     <div class="tb"><div class="tbh">Ảnh bìa TikTok</div>
-      <p class="hint" style="margin:0 0 8px">Chọn ảnh chân dung của bạn, web tự tách người, làm mờ nền và ghép chữ theo bài. Ảnh chỉ xử lý trên máy bạn.</p>
+      <p class="hint" style="margin:0 0 8px">Chọn ảnh chân dung của bạn, web tự tách người, ghép vào khung mèo phát sáng và chữ theo bài. Ảnh chỉ xử lý trên máy bạn.</p>
       <label class="tbup"><input type="file" id="tbfile" accept="image/*">📷 Chọn ảnh chân dung</label>
+      <div class="tbs"><span>Chọn kiểu:</span><button type="button" data-tbs="1">Thẻ kính</button><button type="button" data-tbs="2">Viền khung</button><button type="button" data-tbs="3">Khối chữ</button></div>
       <canvas id="tbcv" width="1080" height="1440"></canvas>
       <p class="hint" id="tbst" style="margin:6px 0 0"></p>
-      <div class="tbrow"><label>Phóng to<input type="range" id="tbzoom" min="100" max="220" value="115"></label><label>Lên / xuống<input type="range" id="tbposy" min="-30" max="30" value="0"></label></div>
-      <label class="tbl">Dòng 1 (trong khung)<input type="text" id="tbl1"></label>
-      <label class="tbl">Dòng 2 (ý chính)<input type="text" id="tbl2"></label>
+      <div class="tbrow"><label>Phóng to<input type="range" id="tbzoom" min="60" max="200" value="92"></label><label>Lên / xuống<input type="range" id="tbposy" min="-30" max="30" value="0"></label></div>
+      <label class="tbl">Dòng 1 (tiêu đề chính)<input type="text" id="tbl1"></label>
+      <label class="tbl">Dòng 2 (dòng phụ)<input type="text" id="tbl2"></label>
       <button type="button" class="tbdl" id="tbdl">⬇ Tải ảnh bìa</button>
       <p class="hint" id="tbst2" style="margin:6px 0 0"></p>
       <img id="tbout" alt="Ảnh bìa đã tạo" hidden>
