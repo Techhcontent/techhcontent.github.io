@@ -380,8 +380,9 @@ function render(){
   <div class="sec"><h3><i>3b</i>Cách quay + đăng clip cơ bản</h3><div class="vids"><figure><video style="aspect-ratio:720/1884" src="media/huong-dan.mp4" poster="media/huong-dan.jpg" controls playsinline preload="none"></video><figcaption>Video hướng dẫn<small>Từ lúc điền web đến khi đăng TikTok</small></figcaption></figure><figure><video style="aspect-ratio:9/16" src="media/mau-coban.mp4" poster="media/mau-coban.jpg" controls playsinline preload="none"></video><figcaption>Video mẫu đã hoàn chỉnh<small>Kết quả khi làm theo cách 3b</small></figcaption></figure></div><ol class="steps">${STEPS(uniq.length).map(s=>`<li><span>${esc(s)}</span></li>`).join('')}</ol></div>
   <div class="sec"><h3><i>4</i>Đăng bài</h3>
     ${box('Caption + hashtag',cap)}
-    <div class="tb"><div class="tbh">Ảnh bìa TikTok</div>
+    <div class="tb"><div class="tbh">Ảnh bìa cho mỗi video TikTok</div>
       <p class="hint" style="margin:0 0 8px">Chọn ảnh chân dung của bạn, web tự tách người, ghép vào khung mèo phát sáng và chữ theo bài. Ảnh chỉ xử lý trên máy bạn.</p>
+      <p class="hint" style="margin:0 0 8px"><b>Mục đích:</b> Để tăng tính đồng bộ cho chuỗi video, đồng thời tăng mức độ nhận diện cho thiết kế mèo 3D.</p>
       <label class="tbup"><input type="file" id="tbfile" accept="image/*">📷 Chọn ảnh chân dung</label>
       <div class="tbs"><span>Chọn kiểu:</span><button type="button" data-tbs="1">Thẻ kính</button><button type="button" data-tbs="2">Viền khung</button><button type="button" data-tbs="3">Khối chữ</button></div>
       <canvas id="tbcv" width="1080" height="1440"></canvas>
