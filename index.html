@@ -156,7 +156,7 @@ let CLIPS=[],salt=0,last=null;
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
 $('#rg').innerHTML='<option value="">Tự hiện khi chọn Tỉnh</option>'+Object.entries(REGIONS).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join('');
-$('#ps').innerHTML=[...new Set(POSTS.map(p=>p.gd))].map(g=>`<optgroup label="${esc(g)}">${POSTS.map((p,i)=>p.gd===g?`<option value="${i}">${p.date} (${p.dow}) · ${esc(p.angle)}</option>`:'').join('')}</optgroup>`).join('');
+$('#ps').innerHTML=[...new Set(POSTS.map(p=>p.gd))].map(g=>`<optgroup label="${esc(g)}">${POSTS.map((p,i)=>p.gd===g?`<option value="${i}">${p.push?'':p.date+' ('+p.dow+') · '}${esc(p.angle)}</option>`:'').join('')}</optgroup>`).join('');
 const TINH=['HCMC 4','THANH HÓA','VIỆT TRÌ','NHA TRANG','VINH','AN GIANG','HÀ NỘI','ĐỒNG THÁP','KIÊN GIANG','HCMC 3','BÌNH PHƯỚC','LONG AN','QUẢNG NINH','TÂY NGUYÊN','HCMC 1','CẦN THƠ','VĨNH LONG','HUẾ','ĐỒNG NAI','LÀO CAI','VŨNG TÀU','ĐÀ NẴNG','BÌNH DƯƠNG','CÀ MAU','TIỀN GIANG','BẮC NINH','BÌNH ĐỊNH','HCMC 5'].sort((a,b)=>a.localeCompare(b,'vi',{numeric:true,sensitivity:'base'}));
 $('#tinh').innerHTML='<option value="">Chọn tỉnh</option>'+TINH.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');
 for(const k of ['tinh','shop','pg','ma']){const v=store.get('pgkb_'+k);if(v)$('#'+k).value=v}
@@ -351,7 +351,7 @@ function render(){
   last={tinh,rg,shop,pg,ma,p};
   $('#out').innerHTML=`
   <div class="slate">
-    <div class="hd"><div><small>${p.date} (${p.dow}) · ${esc(p.gd)} · ${esc(p.pillar)}</small><h2>${esc(p.angle)}</h2></div><span class="chip">${esc(rv.label)}</span></div>
+    <div class="hd"><div><small>${p.push?'⭐ Khuyến khích đăng thêm':p.date+' ('+p.dow+') · '+esc(p.gd)} · ${esc(p.pillar)}</small><h2>${esc(p.angle)}</h2></div><span class="chip">${esc(rv.label)}</span></div>
     <div class="meta"><div><small>Shop</small>${esc(shop)}</div><div><small>Nhân viên</small>${esc(pg)} · ${esc(ma)}</div><div><small>Tỉnh · Vùng</small>${esc(tinh)} · ${esc(REGIONS[rg].name)}</div></div>
   </div>
   

@@ -3022,6 +3022,475 @@ window.POSTS=[
 "Cảm ơn cả nhà đã hóng cùng shop!"
 ],
 "note": "Không nói giá hay ngày bán. Giao diện tiếng Trung: không phóng to chữ."
+},
+{
+"id": 27,
+"date": "28/12",
+"dow": "T2",
+"gd": "⭐ Khuyến khích các bài đăng sau",
+"pillar": "Soi kỹ",
+"angle": "Mắt cá chụp boss",
+"reveal": "helo",
+"cats": [
+"B"
+],
+"music": "vui nhộn, dễ thương",
+"hooks": [
+{
+"say": "{op}, chụp mèo bằng mắt cá là mặt boss to gấp đôi luôn.",
+"text": "Mặt boss to gấp đôi 😹"
+},
+{
+"say": "Hội nuôi mèo vô đây, chế độ chụp này sinh ra cho mấy bạn.",
+"text": "Hội nuôi mèo vô đây!"
+},
+{
+"say": "{op}, bên Trung Quốc chụp mèo kiểu này đang hot lắm.",
+"text": "Kiểu chụp mèo đang hot"
+}
+],
+"beats": [
+{
+"need": [
+[
+"matca",
+"meothat"
+]
+],
+"say": [
+"Coi nè, mặt boss phồng to tròn ủm.",
+"Chụp mắt cá là cái mặt boss tròn vo như vầy."
+],
+"text": [
+"Mặt tròn vo 😹",
+"Boss phồng to"
+],
+"act": "phồng má"
+},
+{
+"need": [
+[
+"matca",
+"dethuong"
+],
+[
+"matca"
+]
+],
+"say": [
+"Chụp gì cũng tròn tròn dễ thương.",
+"Đồ chơi, thú bông chụp lên cũng cute xỉu."
+],
+"text": [
+"Cái gì cũng tròn xinh",
+"Cute xỉu"
+],
+"act": "vẽ vòng tròn bằng tay"
+},
+{
+"need": [
+[
+"matca",
+"chupanh"
+],
+[
+"matca"
+]
+],
+"say": [
+"Có sẵn trong camera, khỏi tải app.",
+"Bật lên là chụp liền, không cần app khác."
+],
+"text": [
+"Có sẵn, khỏi tải app",
+"Bật lên là chụp"
+],
+"act": "làm động tác bấm máy"
+}
+],
+"ctas": [
+{
+"say": "Boss nhà bạn tên gì? Khoe đi!",
+"text": "Boss nhà bạn tên gì? 👇"
+},
+{
+"say": "Comment ảnh boss nhà bạn đi, shop coi hết á.",
+"text": "Khoe ảnh boss đi!"
+},
+{
+"say": "Team mèo hay team chó? Điểm danh nha.",
+"text": "Team mèo hay chó?"
+}
+],
+"shots": [
+"Nếu bạn có ảnh thú cưng tự chụp: quay màn hình điện thoại đang mở ảnh đó",
+"Quay tay vuốt thú bông mèo ở shop (nếu có)",
+"Quay tay làm hình tai mèo trước camera"
+],
+"captions": [
+"Chụp mắt cá mà mặt boss to gấp đôi 😹 – {shop}",
+"Hội nuôi mèo coi cái này nè! | {shop}",
+"{shop} hóng kiểu chụp mèo đang hot bên Trung Quốc"
+],
+"pins": [
+"Boss nhà bạn tên gì? Khoe đi 👇",
+"Team mèo hay team chó?"
+],
+"note": "",
+"push": true
+},
+{
+"id": 28,
+"date": "29/12",
+"dow": "T3",
+"gd": "⭐ Khuyến khích các bài đăng sau",
+"pillar": "Trend & dịp lễ",
+"angle": "Trend ảnh mắt cá, khỏi cần app",
+"reveal": "helo",
+"cats": [
+"B"
+],
+"music": "nhạc trend đang thịnh hành",
+"hooks": [
+{
+"say": "{op}, trend ảnh mắt cá đang hot, máy này có sẵn luôn nè.",
+"text": "Trend mắt cá có sẵn 📸"
+},
+{
+"say": "Ai đang phải tải app để chụp mắt cá thì coi cái này.",
+"text": "Khỏi tải app nữa!"
+},
+{
+"say": "{op}, Noel này chụp ảnh mắt cá đi, xinh lắm nè.",
+"text": "Noel này chụp mắt cá đi"
+}
+],
+"beats": [
+{
+"need": [
+[
+"matca",
+"phongcanh"
+],
+[
+"matca"
+]
+],
+"say": [
+"Chụp cảnh là ra cái khung tròn như nhìn qua lỗ cửa.",
+"Phong cảnh chụp mắt cá nhìn lạ mắt ghê."
+],
+"text": [
+"Cảnh tròn như ống kính",
+"Lạ mắt ghê"
+],
+"act": "giơ tay làm khung tròn trước mắt"
+},
+{
+"need": [
+[
+"matca",
+"cuahang"
+],
+[
+"matca",
+"chupanh"
+]
+],
+"say": [
+"Bật lên chụp liền, không cần chỉnh gì.",
+"Mở camera là có, bấm một cái xong."
+],
+"text": [
+"Bật lên là chụp",
+"Bấm một cái xong"
+],
+"act": "bấm máy"
+},
+{
+"need": [
+[
+"matca",
+"dethuong"
+],
+[
+"matca"
+]
+],
+"say": [
+"Chụp đồ chơi, đồ ăn cũng cute.",
+"Chụp gì cũng thành ảnh dễ thương."
+],
+"text": [
+"Chụp gì cũng vui",
+"Cute xỉu"
+],
+"act": "cười"
+}
+],
+"ctas": [
+{
+"say": "Noel này bạn muốn chụp hình ở đâu?",
+"text": "Noel này chụp hình ở đâu? 👇"
+},
+{
+"say": "Tag đứa bạn hay rủ đi chụp hình nha.",
+"text": "Tag bạn hay rủ chụp hình"
+},
+{
+"say": "Bạn đã thử trend mắt cá chưa? Comment nha.",
+"text": "Bạn thử trend này chưa?"
+}
+],
+"shots": [
+"Quay sát mặt bạn vào camera điện thoại hiện tại rồi lùi ra (không cần lộ cả mặt, chỉ quay mắt, mũi)",
+"Quay tay khoanh tròn quanh ống kính điện thoại của bạn",
+"Lia qua cây thông Noel của shop"
+],
+"captions": [
+"Trend mắt cá đang hot, máy này có sẵn khỏi tải app 📸 – {shop}",
+"Noel này chụp mắt cá đi nè | {shop}",
+"{shop} hóng trend chụp đang hot bên Trung Quốc"
+],
+"pins": [
+"Noel này bạn muốn chụp ở đâu? 👇",
+"Tag đứa bạn hay rủ đi chụp nha!"
+],
+"note": "",
+"push": true
+},
+{
+"id": 29,
+"date": "30/12",
+"dow": "T4",
+"gd": "⭐ Khuyến khích các bài đăng sau",
+"pillar": "Soi kỹ",
+"angle": "Tự pha màu ảnh ngay trong camera",
+"reveal": "helo",
+"cats": [
+"B"
+],
+"music": "chill, nhẹ nhàng",
+"hooks": [
+{
+"say": "{op}, khỏi app chỉnh màu, vặn một cái là ra tông phim.",
+"text": "Vặn một cái ra tông phim 🎞️"
+},
+{
+"say": "Ai mê chỉnh màu ảnh thì coi cái này nè.",
+"text": "Hội mê chỉnh màu vô đây"
+},
+{
+"say": "{op}, bên Trung Quốc đang khoe cách pha màu ảnh trong camera nè.",
+"text": "Pha màu ngay trong camera"
+}
+],
+"beats": [
+{
+"need": [
+[
+"chinhmau"
+]
+],
+"say": [
+"Trước khi chụp, kéo cái bảng này là đổi tông màu.",
+"Có cái bảng màu ngay trong camera, kéo thử nè."
+],
+"text": [
+"Kéo bảng màu",
+"Đổi tông trước khi chụp"
+],
+"act": "làm động tác kéo ngón tay"
+},
+{
+"need": [
+[
+"chinhmau",
+"phongcanh"
+],
+[
+"chinhmau"
+]
+],
+"say": [
+"Kéo qua là ấm, kéo lại là lạnh.",
+"Muốn ảnh vàng ấm hay xanh mát đều được."
+],
+"text": [
+"Ấm ☀️ hay lạnh ❄️",
+"Tùy bạn chọn"
+],
+"act": "nghiêng đầu qua lại"
+},
+{
+"need": [
+[
+"chinhmau"
+],
+[
+"chupanh"
+]
+],
+"say": [
+"Chụp xong là có ảnh đúng gu, khỏi chỉnh thêm.",
+"Đúng tông mình thích là bấm, xong luôn."
+],
+"text": [
+"Chụp xong là đẹp",
+"Khỏi chỉnh thêm"
+],
+"act": "giơ ngón cái"
+}
+],
+"ctas": [
+{
+"say": "Bạn thích màu ảnh nào: rực rỡ, trong trẻo hay trầm ấm?",
+"text": "Rực rỡ, trong trẻo hay trầm ấm?"
+},
+{
+"say": "Bạn hay chỉnh ảnh bằng app gì? Comment nha.",
+"text": "Bạn chỉnh ảnh bằng gì?"
+},
+{
+"say": "Comment tông màu bạn thích nhất nha.",
+"text": "Tông màu bạn thích? 👇"
+}
+],
+"shots": [
+"Quay tay xếp 3 tờ giấy màu vàng, xanh, hồng lên quầy",
+"Quay tay xoay núm hoặc kéo trượt một món đồ trong shop",
+"Quay góc shop có ánh đèn vàng ấm"
+],
+"captions": [
+"Khỏi app chỉnh màu, vặn một cái là ra tông phim 🎞️ – {shop}",
+"Hội mê chỉnh màu ảnh coi cái này! | {shop}",
+"{shop} hỏi nè: bạn thích màu ảnh nào?"
+],
+"pins": [
+"Rực rỡ, trong trẻo hay trầm ấm? Chọn đi 👇",
+"Bạn hay chỉnh ảnh bằng app gì?"
+],
+"note": "Giao diện camera là tiếng Trung: không phóng to chữ, không giải thích từng nút.",
+"push": true
+},
+{
+"id": 30,
+"date": "31/12",
+"dow": "T5",
+"gd": "⭐ Khuyến khích các bài đăng sau",
+"pillar": "Bàn tán",
+"angle": "Ảnh mắt cá, quá cute",
+"reveal": "helo",
+"cats": [
+"B"
+],
+"music": "vui, nhịp nhanh",
+"hooks": [
+{
+"say": "{op}, bạn đã chụp ảnh dạng mắt cá chưa? Vote liền!",
+"text": "Bạn chụp ảnh mắt cá chưa? 🗳️"
+},
+{
+"say": "Ảnh mắt cá cute quá trời, coi thử nè.",
+"text": "Ảnh mắt cá, quá cute 😻"
+},
+{
+"say": "{op}, kiểu ảnh tròn tròn này bạn thử chưa?",
+"text": "Thử ảnh tròn tròn chưa?"
+}
+],
+"beats": [
+{
+"need": [
+[
+"matca",
+"meothat"
+],
+[
+"matca"
+]
+],
+"say": [
+"Chụp thú cưng là cute khỏi bàn.",
+"Chụp mèo mắt cá ai cũng phải khen."
+],
+"text": [
+"Thú cưng: cute 😻",
+"Chụp mèo: 10 điểm"
+],
+"act": "ôm má"
+},
+{
+"need": [
+[
+"matca",
+"dethuong"
+],
+[
+"matca"
+]
+],
+"say": [
+"Chụp đồ chơi cũng tròn xinh.",
+"Đồ chơi, mô hình chụp lên vui mắt ghê."
+],
+"text": [
+"Đồ chơi: tròn xinh",
+"Vui mắt ghê"
+],
+"act": "vẽ vòng tròn bằng tay"
+},
+{
+"need": [
+[
+"matca",
+"phongcanh"
+],
+[
+"matca"
+]
+],
+"say": [
+"Phong cảnh cũng thành ảnh lạ mắt. Bạn thử chưa?",
+"Chụp cảnh đi chơi cũng xinh. Bạn đã chụp kiểu này chưa?"
+],
+"text": [
+"Phong cảnh: lạ mắt",
+"Bạn thử chưa? 🗳️"
+],
+"act": "chỉ tay ra camera"
+}
+],
+"ctas": [
+{
+"say": "Bình chọn ngay trên video: chụp rồi hay chưa?",
+"text": "Vote: chụp rồi / chưa 🗳️"
+},
+{
+"say": "Comment \"Rồi\" hoặc \"Chưa\" nha.",
+"text": "Rồi hay Chưa? 👇"
+},
+{
+"say": "Bạn muốn chụp mắt cá con gì nhất? Comment nha.",
+"text": "Muốn chụp mắt cá gì nhất?"
+}
+],
+"shots": [
+"Quay tay chọn sticker bình chọn trên TikTok",
+"Quay tay khoanh tròn quanh ống kính điện thoại của bạn",
+"Quay góc quầy có cây thông Noel"
+],
+"captions": [
+"Ảnh mắt cá, quá cute 😻 Bạn chụp thử chưa? – {shop}",
+"Bạn đã chụp ảnh dạng mắt cá chưa? Vote đi! 🗳️ | {shop}",
+"{shop} hỏi: bạn muốn chụp mắt cá cái gì nhất?"
+],
+"pins": [
+"Chụp rồi hay chưa? Vote đi 👇",
+"Bạn muốn chụp mắt cá con gì nhất?"
+],
+"note": "Dùng sticker bình chọn (Poll) của TikTok.",
+"push": true
 }
 ];
 window.SUBMIT_SHEET="https://docs.google.com/spreadsheets/d/19MhUHmoJWULYe8p0PhE3ftc78Tw3idDsGZz-lkBJWvc/edit";
