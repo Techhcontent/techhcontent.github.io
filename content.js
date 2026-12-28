@@ -3025,6 +3025,7 @@ window.POSTS=[
 },
 {
 "id": 27,
+"rg": ["BB", "MT"],
 "date": "28/12",
 "dow": "T2",
 "gd": "⭐ Khuyến khích các bài đăng sau",
@@ -3141,6 +3142,7 @@ window.POSTS=[
 },
 {
 "id": 28,
+"rg": ["MTTN"],
 "date": "29/12",
 "dow": "T3",
 "gd": "⭐ Khuyến khích các bài đăng sau",
@@ -3375,6 +3377,7 @@ window.POSTS=[
 },
 {
 "id": 30,
+"rg": ["HCM"],
 "date": "31/12",
 "dow": "T5",
 "gd": "⭐ Khuyến khích các bài đăng sau",
