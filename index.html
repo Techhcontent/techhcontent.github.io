@@ -42,12 +42,16 @@ a{color:var(--deep)}
 .top svg{position:absolute;right:-30px;bottom:-20px;width:240px;height:240px;opacity:.28}
 .top .tag{display:inline-block;background:rgba(255,255,255,.25);border:1px solid rgba(255,255,255,.5);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:600;margin-bottom:12px}
 .top h1{font-size:clamp(30px,7vw,44px);font-weight:800;letter-spacing:-.5px;text-shadow:0 2px 12px rgba(44,87,168,.35)}
+.tabs{display:flex;gap:8px;margin:0 0 14px}.tabs button{border:1.5px solid rgba(255,255,255,.7);background:rgba(255,255,255,.18);color:#fff;border-radius:99px;padding:7px 18px;font-weight:700;font-size:15px}.tabs button.on{background:#fff;color:var(--deep,#2C57A8);border-color:#fff}
+.t1self{background:linear-gradient(160deg,#FFE3B0,#F2A33A)!important;font-size:24px}.t1self small{display:block;font-size:11px;font-weight:700}.t1time{font-weight:600;font-size:12px;color:var(--mut);margin-left:4px}.t1say{margin-top:8px;background:var(--ice1);border-radius:10px;padding:8px 10px;font-weight:700;font-size:15px;line-height:1.45}.t1say em{display:block;font-style:normal;font-weight:600;font-size:12px;color:var(--mut)}.clip.t1part{align-items:start}.t1prev{margin:12px 0 0;background:var(--card);border:1px solid var(--line);border-radius:12px}.t1prev summary{cursor:pointer;padding:10px 12px;font-weight:700;font-size:14px;color:var(--deep)}.t1prev pre{margin:0;padding:10px 12px;max-height:180px;overflow:auto;white-space:pre-wrap;font:13px/1.45 "Be Vietnam Pro",system-ui,sans-serif;border-top:1px solid var(--line)}
+.t1code{width:60px;height:107px;border-radius:10px;background:linear-gradient(160deg,#B9D3F7,#5C8BDC);color:#fff;font-weight:800;font-size:15px;display:grid;place-items:center;text-align:center}
 .top p{margin:10px 0 0;max-width:46ch;font-size:16px;color:#F4F8FF}
 </style>
 <header class="top">
   <svg viewBox="0 0 200 200" aria-hidden="true"><path fill="#fff" d="M40 70 L60 20 L85 62 Q100 58 115 62 L140 20 L160 70 Q175 95 165 130 Q150 175 100 178 Q50 175 35 130 Q25 95 40 70Z"/></svg>
   <div class="wrap">
-    <span class="tag">Nhá hàng 15–31/12</span>
+    <div class="tabs" role="tablist"><button type="button" data-tab="t12">Tháng 12</button><button type="button" data-tab="t1">Tháng 1</button></div>
+    <span class="tag" id="htag">Nhá hàng 15–31/12</span>
     <h1>Kịch bản quay hôm nay</h1>
     <p>Điền thông tin, bấm tạo. Web soạn sẵn từng cảnh, lời thoại, clip nên dùng và caption để bạn quay liền.</p>
   </div>
@@ -147,6 +151,7 @@ ol.steps li::before{content:counter(s);display:grid;place-items:center;width:26p
 </style>
 
 <script src="content.js"></script>
+<script src="t1.js"></script>
 <script src="thumb.js"></script>
 <script>
 {
@@ -155,8 +160,13 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 let CLIPS=[],salt=0,last=null;
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
-$('#rg').innerHTML='<option value="">Tự hiện khi chọn Tỉnh</option>'+Object.entries(REGIONS).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join('');
-function buildPs(){const rg=$('#rg').value,cur=$('#ps').value;const ok=p=>!p.rg||(rg&&p.rg.includes(rg));
+const T1START=new Date()>=new Date(2027,0,1),QT=(location.search.match(/[?&]thang=(1|12)\b/)||[])[1];
+const SHOWTABS=!!window.T1&&(T1START||!!QT||!/github\.io$/.test(location.hostname));
+let MODE=QT==='1'?'t1':QT==='12'?'t12':(T1START?'t1':'t12');if(!SHOWTABS)MODE='t12';
+function buildRg(){const src=MODE==='t1'?T1.REGIONS:REGIONS;$('#rg').innerHTML='<option value="">Tự hiện khi chọn Tỉnh</option>'+Object.entries(src).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join('')}
+buildRg();
+function buildPs(){if(MODE==='t1'){const rl=$('#rg').value,cur=$('#ps').value;$('#ps').innerHTML=T1.FEATS.map((f,i)=>{const ok=t1Has(f,rl);return `<option value="${i}"${ok?'':' disabled'}>${esc(f.title)}${ok?'':' (chưa có clip)'}</option>`}).join('');const o=$('#ps').querySelector(`option[value="${cur}"]:not([disabled])`)||$('#ps').querySelector('option:not([disabled])');if(o)$('#ps').value=o.value;return}
+const rg=$('#rg').value,cur=$('#ps').value;const ok=p=>!p.rg||(rg&&p.rg.includes(rg));
 $('#ps').innerHTML=[...new Set(POSTS.map(p=>p.gd))].map(g=>{const o=POSTS.map((p,i)=>p.gd===g&&ok(p)?`<option value="${i}">${p.push?'':p.date+' ('+p.dow+') · '}${esc(p.angle)}</option>`:'').join('');return o?`<optgroup label="${esc(g)}">${o}</optgroup>`:''}).join('');
 if(cur&&$('#ps').querySelector(`option[value="${cur}"]`))$('#ps').value=cur;}
 buildPs();
@@ -164,10 +174,12 @@ const TINH=['HCMC 4','THANH HÓA','VIỆT TRÌ','NHA TRANG','VINH','AN GIANG','H
 $('#tinh').innerHTML='<option value="">Chọn tỉnh</option>'+TINH.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join('');
 for(const k of ['tinh','shop','pg','ma']){const v=store.get('pgkb_'+k);if(v)$('#'+k).value=v}
 const TINH_RG={'HCMC 4':'HCM','THANH HÓA':'BB','VIỆT TRÌ':'BB','NHA TRANG':'MTTN','VINH':'BB','AN GIANG':'MT','HÀ NỘI':'BB','ĐỒNG THÁP':'MT','KIÊN GIANG':'MT','HCMC 3':'HCM','BÌNH PHƯỚC':'HCM','LONG AN':'HCM','QUẢNG NINH':'BB','TÂY NGUYÊN':'MTTN','HCMC 1':'HCM','CẦN THƠ':'MT','VĨNH LONG':'MT','HUẾ':'MTTN','ĐỒNG NAI':'HCM','LÀO CAI':'BB','VŨNG TÀU':'MTTN','ĐÀ NẴNG':'MTTN','BÌNH DƯƠNG':'HCM','CÀ MAU':'MT','TIỀN GIANG':'MT','BẮC NINH':'BB','BÌNH ĐỊNH':'MTTN','HCMC 5':'HCM'};
-const syncRg=()=>{$('#rg').value=TINH_RG[$('#tinh').value]||'';buildPs()};
+const syncRg=()=>{$('#rg').value=(MODE==='t1'?T1.TINH:TINH_RG)[$('#tinh').value]||'';buildPs()};
 $('#tinh').addEventListener('change',syncRg);syncRg();
 const now=new Date(),dd=String(now.getDate()).padStart(2,'0')+'/'+String(now.getMonth()+1).padStart(2,'0');
-const ti=POSTS.findIndex(p=>p.date===dd);if(ti>=0)$('#ps').value=ti;
+const ti=POSTS.findIndex(p=>p.date===dd);if(ti>=0&&MODE==='t12')$('#ps').value=ti;
+function setTab(m){MODE=m;document.querySelectorAll('[data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===m));$('#htag').textContent=m==='t1'?'Content tháng 1':'Nhá hàng 15–31/12';buildRg();syncRg();if(m==='t12'){const j=POSTS.findIndex(p=>p.date===dd);if(j>=0)$('#ps').value=j}$('#out').hidden=true;$('#out').innerHTML='';$('#err').hidden=true}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 
 function hash(str){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);return h1>>>0}
 function rng(seed){let a=seed;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -409,9 +421,179 @@ function render(){
   $('#rs').onclick=()=>{salt++;render();$('#out').scrollIntoView({behavior:'smooth'})};
   return true;
 }
+
+/* ===== THÁNG 1 ===== */
+const T1R=T1.RULES;
+function t1Has(f,rl){if(!f.parts)return false;const K=Object.keys(T1.DCLIPS);const regs=rl?[rl]:Object.keys(T1.REGIONS);
+  return regs.some(r=>f.parts.filter(p=>!p.self).every(p=>K.some(c=>c.startsWith(`${r}A-P${p.n}-`))))}
+function t1Pick(f,rl,R,shop){
+  return f.parts.map(p=>{
+    if(p.self)return {...p,line:p.line.split('{shop}').join(shop)};
+    const pre=`${rl}A-P${p.n}-`;const cand=Object.keys(T1.DCLIPS).filter(c=>c.startsWith(pre)).sort();
+    const code=cand[Math.floor(R()*cand.length)];const num=code.slice(-2);
+    return {...p,code,clip:T1.DCLIPS[code],line:T1.LINES[`P${p.n}-${num}`]||'',folder:T1.DFOLDERS[`${rl}A${p.n}`]};
+  });
+}
+function t1Suon(f,picks){
+  return picks.map(p=>`Phần ${p.n} – ${p.name}${p.self?` (${p.self})`:` (clip ${p.code}: ${p.hub})`}. Ý chính: ${p.idea}.\nCâu gốc: "${p.line}"`).join('\n\n');
+}
+function t1Prompt(f,shop,picks){return T1.PROMPT.split('{{TÊN SHOP}}').join(shop).split('{{KỊCH BẢN}}').join(t1Suon(f,picks))}
+function t1Clips(picks){return picks.filter(p=>!p.self).map((p,i)=>`- CLIP_${i+1} (${p.code}): ${p.hub}.`).join('\n')}
+function t1Scenes(picks,mode){let k=0;return picks.map((p,i)=>{const [a,b]=T1.TIMES[i];
+  if(p.self)return `${i+1}) Cảnh ${i+1} (khoảng ${a}–${b}s) – ${p.name}: VIDEO_PG toàn màn hình${mode==='cap'?'':' (Kiểu A)'}. Lời: "${p.line}"`;
+  k++;return `${i+1}) Cảnh ${i+1} (khoảng ${a}–${b}s) – ${p.name}: ${mode==='cap'?`nền CLIP_${k} toàn màn hình + khung nhỏ VIDEO_PG góc dưới phải`:`Kiểu B, CLIP_${k}. Nhãn: "${String(i).padStart(2,'0')} / ${p.name.toUpperCase()}"`}. Lời: "${p.line}"`}).join('\n')}
+function aiBriefT1(f,picks){
+  return `Bạn là editor video TikTok chuyên nghiệp. Hãy dựng video bằng code (ffmpeg hoặc moviepy) và xuất file MP4 cho tôi tải về.
+
+TÔI GỬI CÁC VIDEO SAU (đính kèm theo thứ tự này; nếu thứ tự lẫn lộn, hãy nhận ra từng video theo mô tả):
+- VIDEO_PG: tôi tự quay, đọc lời thoại bên dưới (có thể nói khác vài chữ). Có thể là 1 video liền, hoặc 2 video: đoạn mở đầu và đoạn kết quay tại cửa hàng (ghép nối tiếp theo thứ tự).
+${t1Clips(picks)}
+
+BƯỚC 0 – KIỂM TRA TRƯỚC KHI DỰNG (bắt buộc):
+- Đọc thông tin xoay (rotation metadata) và xoay mọi video về đúng chiều dọc trước khi dựng.
+- Nghe VIDEO_PG, chép lại LỜI TÔI THỰC SỰ NÓI kèm mốc thời gian từng câu. Dùng các mốc này để chia 5 cảnh, không dùng mốc cố định.
+- Lời nói thực tế có thể lệch kịch bản: KHÔNG dừng lại hỏi, cứ dựng tiếp và LUÔN dùng lời thực tế cho phụ đề.
+- Dùng font không chân, đậm, đủ dấu tiếng Việt (Be Vietnam Pro, Montserrat, Roboto, Noto Sans). Font không hiện emoji thì bỏ emoji.
+
+ĐẦU RA: 1 video dọc 1080x1920, 30fps, dài theo lời nói (khoảng 35–40 giây), giữ nguyên giọng VIDEO_PG, tắt hẳn âm thanh gốc của các CLIP, không chèn nhạc.
+
+BỐ CỤC:
+- Kiểu A, "toàn màn hình": VIDEO_PG phủ kín 1080x1920 (crop giữa, không méo). Chữ lớn ở khoảng 55–65% chiều cao.
+- Kiểu B, "chia màn hình":
+  · Phần trên, cao 1190px: clip máy phủ kín khung (crop giữa, không méo). Nhãn nhỏ góc trên trái, chữ #9DC0F2, cỡ 34.
+  · Phần dưới, cao 730px: nền #15284A. Bên trái: VIDEO_PG khung dọc rộng 400px, cao 660px, cách mép 35px, bo góc 24px, viền 4px #9DC0F2. Bên phải (x=470 đến 1045): tiêu đề 2 dòng (dòng 1 trắng cỡ 44, dòng 2 #9DC0F2 cỡ 64, in hoa, đậm) là 2–5 chữ khóa của câu nói cảnh đó, bên dưới là phụ đề.
+  · Không đặt chữ đè lên clip máy, trừ nhãn nhỏ ở góc.
+
+CÁC CẢNH (theo thứ tự, chia theo câu nói thực tế; "Lời" là kịch bản để tham khảo):
+${t1Scenes(picks,'ai')}
+Nếu clip máy ngắn hơn cảnh: làm chậm nhẹ hoặc lặp lại, không để khung đen.
+
+PHỤ ĐỀ: theo lời nói thực tế, mỗi lần tối đa 6–7 chữ, chữ trắng đậm cỡ 40–46 có viền tối, tô 1–2 từ khóa màu #9DC0F2. Kiểu A: ở khoảng 72% chiều cao. Kiểu B: bên phải dải dưới, dưới tiêu đề.
+
+CHUYỂN CẢNH: cắt thẳng hoặc trượt/phóng nhẹ dưới 0,3 giây.
+
+QUY TẮC BẮT BUỘC:
+- KHÔNG vẽ lại, tạo mới hay làm biến dạng chiếc điện thoại và khuôn mặt người. Chỉ cắt, ghép, xoay, thu phóng, thêm chữ.
+${T1R.map(r=>'- '+r).join('\n')}
+- Không thêm logo hay thương hiệu khác.
+
+KIỂM TRA TRƯỚC KHI GỬI (tự kiểm tra, không cần ảnh xem trước): đúng chiều dọc, không méo, chữ đủ dấu, không chữ nào đè lên mặt người hay máy.
+
+ƯU TIÊN SỐ 1 LÀ XUẤT ĐƯỢC FILE MP4: phần bố cục nào khó thì đơn giản hóa (VD clip máy toàn màn hình, giọng VIDEO_PG vẫn chạy) rồi vẫn xuất video, không dừng lại hỏi. Chỉ khi hoàn toàn không tạo được video mới trả về bảng dựng theo cảnh và file phụ đề .SRT.`;
+}
+function capBriefT1(f,picks){
+  return `Tạo video bằng AI
+Dựng giúp tôi 1 video TikTok dọc 9:16 từ các video đính kèm và XUẤT VIDEO luôn. Làm luôn, không hỏi lại. Không cần ảnh xem trước, không cần bảng dựng hay file phụ đề.
+
+ƯU TIÊN SỐ 1: LUÔN XUẤT ĐƯỢC VIDEO. Phần nào không làm đúng được thì làm cách gần nhất trong mục HÌNH ẢNH, rồi vẫn xuất video.
+
+VIDEO ĐÍNH KÈM (theo thứ tự; lẫn thứ tự thì tự nhận ra theo mô tả):
+- VIDEO_PG: tôi tự quay, nói theo lời thoại bên dưới. Có thể là 1 video liền (đính kèm đầu tiên), hoặc 2 video: VIDEO_PG_MỞ ĐẦU (đính kèm đầu tiên) và VIDEO_PG_KẾT quay tại cửa hàng (đính kèm cuối cùng). Nếu là 2 video: nghe cả 2 video, lời đọc Phần 2–4 nằm trong video nào thì lấy giọng từ video đó; video kết dùng cho cảnh cuối.
+${t1Clips(picks)}
+
+LỜI THOẠI VÀ ÂM THANH:
+- Xoay mọi video về đúng chiều dọc.
+- Giữ giọng nói của VIDEO_PG từ đầu đến cuối. Tắt hẳn tiếng của các CLIP. Không chèn nhạc.
+- Lời tôi nói có thể khác vài chữ: cứ dựng theo lời nói thực tế, không hỏi lại. Video dài theo lời nói (khoảng 35–40 giây).
+
+CÁC CẢNH (theo thứ tự lời nói):
+${t1Scenes(picks,'cap')}
+Clip máy ngắn hơn cảnh thì làm chậm hoặc lặp lại, không để khung đen.
+
+HÌNH ẢNH (bắt buộc):
+- Cảnh mở đầu và cảnh kết: chỉ có VIDEO_PG, phủ kín toàn màn hình.
+- Các cảnh giữa có đúng 2 lớp: lớp dưới là clip máy phủ kín toàn màn hình 9:16 (phóng to rồi cắt giữa, không méo); lớp trên là 1 khung nhỏ VIDEO_PG (thấy mặt tôi) ở góc dưới bên phải, rộng khoảng 35% chiều ngang, tỉ lệ dọc, cách mép khoảng 4%, bo góc, viền #9DC0F2.
+- TUYỆT ĐỐI KHÔNG để VIDEO_PG làm nền phía sau clip máy. Không để lộ viền đen, nền mờ hay lớp video thứ ba.
+- Nếu không làm được khung nhỏ thì để clip máy toàn màn hình (giọng tôi vẫn chạy) và vẫn xuất video.
+
+FONT CHỮ: 1 font duy nhất đủ dấu tiếng Việt (Be Vietnam Pro, Roboto, Montserrat hoặc Noto Sans, bản đậm). Chữ có dấu phải cùng font, cùng cỡ với chữ không dấu. Chữ IN HOA có dấu bị lỗi thì viết chữ thường.
+
+TIÊU ĐỀ (chữ lớn): mỗi cảnh lấy 2–5 chữ khóa trong lời nói của cảnh đó, đặt ở phần trên màn hình, tối đa 2 dòng (dòng 1 trắng, dòng 2 #9DC0F2), chữ đậm, viền đen, khung rộng 90% căn giữa. Không vừa thì GIẢM CỠ CHỮ, không ngắt dòng giữa một chữ.
+
+PHỤ ĐỀ: theo lời nói thực tế, chữ trắng đậm viền đen, MỖI PHỤ ĐỀ 1 DÒNG tối đa 4 chữ, câu dài chia thành nhiều phụ đề nối tiếp. Tô 1–2 từ khóa màu #9DC0F2. Cảnh chỉ có VIDEO_PG: phụ đề ở khoảng 72% chiều cao. Cảnh có khung nhỏ: ở khoảng 58%, nằm trên khung nhỏ. Tiêu đề, phụ đề không đè nhau, không che mặt người hay máy.
+
+CHUYỂN CẢNH: cắt thẳng hoặc trượt/phóng nhẹ, nhanh.
+
+QUY TẮC:
+- Không vẽ lại, tạo mới hay làm biến dạng chiếc điện thoại và khuôn mặt người. Chỉ cắt, ghép, xoay, thu phóng, thêm chữ.
+${T1R.map(r=>'- '+r).join('\n')}
+- Không thêm logo hay thương hiệu khác.`;
+}
+const STEPS1=['Tải 3 clip ở mục 1 về điện thoại.','Quay video của bạn: phần mở đầu tự quay và phần kết tại cửa hàng, nói theo lời thoại ở mục 1.','Vào TikTok, nhấn dấu "+", chọn 3 clip vừa tải ở mục 1.','Chọn Chỉnh sửa → "Lớp phủ" → tải lên video quay ở bước 2 → "Tách nền" → sắp xếp vị trí cho phù hợp trên video.','Dán hashtag ở mục 4, rồi đăng video.'];
+function renderT1(){
+  const tinh=$('#tinh').value,rl=$('#rg').value,shop=$('#shop').value.trim(),pg=$('#pg').value.trim(),ma=$('#ma').value.trim(),f=T1.FEATS[+$('#ps').value];
+  if(!tinh||!shop||!pg||!ma){$('#err').textContent='Bạn chọn tỉnh và điền đủ tên shop, mã nhân viên, tên mình nha.';$('#err').hidden=false;return false}
+  if(!f||!t1Has(f,rl)){$('#err').textContent='Bài này chưa có clip cho miền của bạn, chọn bài khác nha.';$('#err').hidden=false;return false}
+  $('#err').hidden=true;
+  for(const k of ['tinh','shop','pg','ma'])store.set('pgkb_'+k,$('#'+k).value);
+  const R=rng(hash([rl,slug(shop).toLowerCase(),slug(pg).toLowerCase(),'T1'+f.code,salt].join('|')));
+  const picks=t1Pick(f,rl,R,shop),rname=T1.REGIONS[rl].name,nclip=picks.filter(p=>!p.self).length;
+  const prompt=t1Prompt(f,shop,picks),cbrief=capBriefT1(f,picks);
+  const tagTinh=slug(tinh.split(/\s+/).map(w=>/^(HCMC|\d+)$/i.test(w)?w.toUpperCase():w.charAt(0).toUpperCase()+w.slice(1).toLowerCase()).join(''));
+  const tagShop=slug(shop);
+  const tags=['#VOR17','#OPPO'+tagTinh,'#OPPO',tagShop?'#'+tagShop:'','#xuhuong'].filter(Boolean).join(' ');
+  const cap=`${f.angle} Ghé ${shop} trải nghiệm OPPO Reno17 nha!\n\n${tags}`;
+  const pin='Bạn thích điểm nào nhất ở OPPO Reno17? Comment cho shop biết nha 👇';
+  const reply='Shop sẽ báo ngay khi có thông tin chính thức, bạn bấm theo dõi để không bỏ lỡ nha!';
+  const dlu=id=>`https://drive.google.com/uc?export=download&id=${id}`,vu=id=>`https://drive.google.com/file/d/${id}/view`;
+  const fl=id=>id?`https://drive.google.com/drive/folders/${id}`:'';
+  const big=Math.max(...picks.map(p=>p.clip?p.clip.mb:0));
+  $('#out').innerHTML=`
+  <div class="slate">
+    <div class="hd"><div><small>Tháng 1 · ${esc(f.name)}</small><h2>${esc(f.title)}</h2></div><span class="chip">${esc(f.short)}</span></div>
+    <div class="meta"><div><small>Shop</small>${esc(shop)}</div><div><small>Nhân viên</small>${esc(pg)} · ${esc(ma)}</div><div><small>Tỉnh · Miền</small>${esc(tinh)} · ${esc(rname)}</div></div>
+  </div>
+  <div class="sec"><h3><i>1</i>Tải clip + lời thoại từng phần</h3>
+    <div class="clips">${picks.map((p,i)=>{const [a,b]=T1.TIMES[i];return `<div class="clip t1part">${p.self?`<div class="t1code t1self">🎥<small>Tự quay</small></div>`:(p.clip.img?`<img src="${p.clip.img}" alt="">`:`<div class="t1code">${esc(p.code)}</div>`)}<div>
+      <b>Phần ${p.n} · ${esc(p.name)} <span class="t1time">${a}–${b}s</span></b>
+      <code>${p.self?esc(p.self):esc(p.hub)} · ${esc(p.idea)}</code>
+      ${p.self?'':`<code>${esc(rname)} › ${esc(p.code)}.${esc(p.clip.ext)} · ${p.clip.mb} MB</code><div class="dls"><a class="dl dlp" href="${dlu(p.clip.id)}" target="_blank" rel="noopener">⬇ Tải video</a><a class="dl" href="${vu(p.clip.id)}" target="_blank" rel="noopener">▶ Xem video</a>${p.folder?`<a class="dl" href="${fl(p.folder)}" target="_blank" rel="noopener">📁 Clip khác cùng cảnh</a>`:''}</div>`}
+      <div class="t1say"><em>Lời thoại</em>"${esc(p.line)}"</div></div></div>`}).join('')}</div>
+    <p class="hint">Phần 1 và Phần 5 bạn tự quay (Phần 5 quay tại cửa hàng). Phần 2–4 tải clip về để ghép. Nếu máy không tải được, bấm "Xem video" rồi bấm nút tải xuống của Google Drive.${big>80?` Clip khá nặng (lớn nhất ${big} MB), nên tải khi có Wi-Fi.`:''}</p>
+    <button class="reshuf" id="rs" type="button">↻ Đổi bộ clip + lời thoại khác</button>
+  </div>
+  <div class="sec"><h3><i>2</i>Tạo kịch bản hoàn chỉnh hơn với AI</h3>
+    <p class="hint" style="margin:0 0 8px">Bấm 1 nút bên dưới: lệnh (đã có sẵn lời thoại mục 1 và tên shop) được copy, ChatGPT hoặc Gemini mở ra. Dán vào ô chat rồi gửi, AI trả về bảng kịch bản 5 phần, chữ trên màn hình, biểu cảm và lời thoại liền mạch để tập.</p>
+    <div class="acts aiacts"><a class="btn" data-ai data-src="#t1prompt" href="https://chatgpt.com/" target="_blank" rel="noopener">Copy kịch bản + Mở ChatGPT</a><a class="btn" data-ai data-src="#t1prompt" href="https://gemini.google.com/app" target="_blank" rel="noopener">Copy kịch bản + Mở Gemini</a></div>
+    <p class="ok" hidden>Đã copy lệnh. Dán vào ô chat (bấm giữ → Dán) rồi gửi.</p>
+    <div class="briefbox" id="t1prompt">${box('Lệnh cho AI (xem trước)',prompt)}</div>
+  </div>
+  <div class="sec"><h3><i>3a</i>Cách quay + dùng AI chỉnh sửa (CapCut)</h3>
+    <p class="hint" style="margin:0 0 8px">Muốn video có phụ đề, tiêu đề, chia khung đẹp hơn? Nhờ AI của CapCut dựng giúp:</p>
+    <div class="acts aiacts"><a class="btn" data-ai data-cap href="https://www.capcut.com/" target="_blank" rel="noopener">Copy lệnh + Mở CapCut</a></div>
+    <p class="ok" hidden>Đã copy lệnh. Trong CapCut: AI Lab → dấu + → dán lệnh vào ô nhập.</p>
+    <div class="vids one-vid" style="margin-top:12px"><figure><video style="aspect-ratio:9/16" src="media/mau-ai.mp4" poster="media/mau-ai.jpg" controls playsinline preload="none"></video><figcaption>Video mẫu do AI dựng<small>Kết quả khi làm theo cách 3a</small></figcaption></figure></div>
+    <ol class="steps"><li><span>Tải ${nclip} clip ở mục 1. Quay video của bạn theo lời thoại mục 1 (hoặc kịch bản AI viết ở mục 2): phần mở đầu tự quay, phần kết quay tại cửa hàng. Quay dọc, nói rõ, đứng chỗ sáng.</span></li><li><span>Bấm "Copy lệnh + Mở CapCut". Lệnh được copy sẵn và CapCut mở ra (chưa có app thì máy chuyển sang CH Play / App Store).</span></li><li><span>Trong CapCut: đăng nhập vào màn hình chính ➔ Chọn AI Lab ➔ bấm dấu + ➔ dán lệnh vào ô nhập lệnh.</span></li><li><span>Đính kèm video theo thứ tự: video mở đầu của bạn, clip 1, 2, 3 ở mục 1, rồi video kết tại cửa hàng (quay 1 video liền thì đính kèm video đó trước). Bấm gửi.</span></li><li><span>Xem video AI làm xong: đúng chiều dọc, chữ đủ dấu, hình máy không bị vẽ lại. Lỗi thì nhắn AI sửa tiếp. Xong thì xuất video và đăng TikTok với hashtag mục 4.</span></li></ol>
+    <details class="t1prev"><summary>Xem trước lệnh gửi CapCut</summary><pre class="capbrief">${esc(cbrief)}</pre></details>
+  </div>
+  <div class="sec"><h3><i>3b</i>Cách quay + đăng clip cơ bản</h3><div class="vids"><figure><video style="aspect-ratio:720/1884" src="media/huong-dan.mp4" poster="media/huong-dan.jpg" controls playsinline preload="none"></video><figcaption>Video hướng dẫn<small>Từ lúc điền web đến khi đăng TikTok</small></figcaption></figure><figure><video style="aspect-ratio:9/16" src="media/mau-coban.mp4" poster="media/mau-coban.jpg" controls playsinline preload="none"></video><figcaption>Video mẫu đã hoàn chỉnh<small>Kết quả khi làm theo cách 3b</small></figcaption></figure></div><ol class="steps">${STEPS1.map(s=>`<li><span>${esc(s)}</span></li>`).join('')}</ol></div>
+  <div class="sec"><h3><i>4</i>Đăng bài</h3>
+    ${box('Hashtag',T1.TAGS_FIXED+' '+f.tag)}
+    <div class="tb"><div class="tbh">Ảnh bìa cho mỗi video TikTok</div>
+      <p class="hint" style="margin:0 0 8px">Chọn ảnh chân dung của bạn, web tự tách người, ghép vào khung mèo phát sáng và chữ theo bài. Ảnh chỉ xử lý trên máy bạn.</p>
+      <p class="hint" style="margin:0 0 8px"><b>Mục đích:</b> Để tăng tính đồng bộ cho chuỗi video, đồng thời tăng mức độ nhận diện cho thiết kế mèo 3D.</p>
+      <label class="tbup"><input type="file" id="tbfile" accept="image/*">📷 Chọn ảnh chân dung</label>
+      <div class="tbs"><span>Chọn kiểu:</span><button type="button" data-tbs="1">Thẻ kính</button><button type="button" data-tbs="2">Viền khung</button><button type="button" data-tbs="3">Khối chữ</button></div>
+      <canvas id="tbcv" width="1080" height="1440"></canvas>
+      <p class="hint" id="tbst" style="margin:6px 0 0"></p>
+      <div class="tbrow"><label>Phóng to<input type="range" id="tbzoom" min="60" max="200" value="92"></label><label>Lên / xuống<input type="range" id="tbposy" min="-30" max="30" value="0"></label></div>
+      <label class="tbl">Dòng 1 (tiêu đề chính)<input type="text" id="tbl1"></label>
+      <label class="tbl">Dòng 2 (dòng phụ)<input type="text" id="tbl2"></label>
+      <button type="button" class="tbdl" id="tbdl">⬇ Tải ảnh bìa</button>
+      <p class="hint" id="tbst2" style="margin:6px 0 0"></p>
+      <img id="tbout" alt="Ảnh bìa đã tạo" hidden>
+    </div>
+  </div>
+  <p class="foot">Clip và lời thoại được bốc theo tên shop, nên mỗi shop nhận một bộ khác nhau. Content tháng 1.</p>`;
+  $('#out').hidden=false;
+  if(window.TB)TB.init({l1:f.th1,l2:f.th2,tagY:56,tag:'OPPO · '+TB.titleCase(tinh)});
+  $('#rs').onclick=()=>{salt++;renderT1();$('#out').scrollIntoView({behavior:'smooth'})};
+  return true;
+}
+
 function box(h,txt){return `<div class="copy"><div class="h">${esc(h)}<button type="button" data-c>Copy</button></div><pre>${esc(txt)}</pre></div>`}
-$('#out').addEventListener('click',e=>{const a=e.target.closest('[data-ai]');if(!a)return;let txt=a.closest('.sec').querySelector('.copy pre').textContent;if(a.hasAttribute('data-cap')){const cb=a.closest('.sec').querySelector('.capbrief');if(cb)txt=cb.textContent}
-  let p;try{p=navigator.clipboard.writeText(txt).then(()=>{const m=$('#aiok');if(m)m.hidden=false})}catch(_){p=Promise.resolve()}
+$('#out').addEventListener('click',e=>{const a=e.target.closest('[data-ai]');if(!a)return;let txt=(a.dataset.src?document.querySelector(a.dataset.src+' pre'):a.closest('.sec').querySelector('.copy pre')).textContent;if(a.hasAttribute('data-cap')){const cb=a.closest('.sec').querySelector('.capbrief');if(cb)txt=cb.textContent}
+  let p;try{p=navigator.clipboard.writeText(txt).then(()=>{const m=a.closest('.sec').querySelector('.ok')||$('#aiok');if(m)m.hidden=false})}catch(_){p=Promise.resolve()}
   if(a.hasAttribute('data-cap')){const ua=navigator.userAgent||'';const and=/Android/i.test(ua),ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
     if(and||ios){e.preventDefault();
       const PLAY='https://play.google.com/store/apps/details?id=com.lemon.lvoverseas',STORE='https://apps.apple.com/vn/app/capcut/id1500855883';
@@ -426,7 +608,9 @@ $('#out').addEventListener('click',e=>{const a=e.target.closest('[data-ai]');if(
 $('#out').addEventListener('click',async e=>{const b=e.target.closest('[data-c]');if(!b)return;const pre=b.closest('.copy').querySelector('pre');
   try{await navigator.clipboard.writeText(pre.textContent);b.textContent='Đã copy'}catch(_){const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Bấm giữ để copy'}
   setTimeout(()=>b.textContent='Copy',2000)});
-$('#f').addEventListener('submit',e=>{e.preventDefault();salt=0;if(!CLIPS.length){$('#err').textContent='Đang tải danh sách clip, thử lại sau vài giây.';$('#err').hidden=false;return}if(render())$('#out').scrollIntoView({behavior:'smooth'})});
+$('#f').addEventListener('submit',e=>{e.preventDefault();salt=0;if(MODE==='t1'){if(renderT1())$('#out').scrollIntoView({behavior:'smooth'});return}if(!CLIPS.length){$('#err').textContent='Đang tải danh sách clip, thử lại sau vài giây.';$('#err').hidden=false;return}if(render())$('#out').scrollIntoView({behavior:'smooth'})});
+if(!SHOWTABS){const tb=document.querySelector('.tabs');if(tb)tb.remove()}
+setTab(MODE);
 fetch('clips.json').then(r=>r.json()).then(d=>{CLIPS=d}).catch(()=>{$('#err').textContent='Không tải được danh sách clip. Tải lại trang giúp mình nha.';$('#err').hidden=false});
 }
 </script>
