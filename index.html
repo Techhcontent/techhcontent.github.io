@@ -544,13 +544,13 @@ function renderT1(){
     <div class="meta"><div><small>Shop</small>${esc(shop)}</div><div><small>Nhân viên</small>${esc(pg)} · ${esc(ma)}</div><div><small>Tỉnh · Miền</small>${esc(tinh)} · ${esc(rname)}</div></div>
   </div>
   <div class="sec"><h3><i>1</i>Tải clip + lời thoại từng phần</h3>
+    <button class="reshuf" id="rs" style="margin:0 0 10px" type="button">↻ Đổi bộ clip + lời thoại khác</button>
     <div class="clips">${picks.map((p,i)=>{const [a,b]=T1.TIMES[i];return `<div class="clip t1part">${p.self?`<div class="t1code t1self">🎥<small>Tự quay</small></div>`:(p.clip.img?`<img src="${p.clip.img}" alt="">`:`<div class="t1code">${esc(p.code)}</div>`)}<div>
       <b>Phần ${p.n} · ${esc(p.name)} <span class="t1time">${a}–${b}s</span></b>
       <code>${p.self?esc(p.self):esc(p.hub)} · ${esc(p.idea)}</code>
       ${p.self?'':`<code>${esc(rname)} › ${esc(p.code)}.${esc(p.clip.ext)} · ${p.clip.mb} MB</code><div class="dls"><a class="dl dlp" href="${dlu(p.clip.id)}" target="_blank" rel="noopener">⬇ Tải video</a><a class="dl" href="${vu(p.clip.id)}" target="_blank" rel="noopener">▶ Xem video</a>${p.folder?`<a class="dl" href="${fl(p.folder)}" target="_blank" rel="noopener">📁 Clip khác cùng cảnh</a>`:''}</div>`}
       <div class="t1say"><em>Lời thoại</em>"${esc(p.line)}"</div></div></div>`}).join('')}</div>
     <p class="hint">Phần 1 và Phần 5 bạn tự quay (Phần 5 quay tại cửa hàng). Phần 2–4 tải clip về để ghép. Nếu máy không tải được, bấm "Xem video" rồi bấm nút tải xuống của Google Drive.${big>80?` Clip khá nặng (lớn nhất ${big} MB), nên tải khi có Wi-Fi.`:''}</p>
-    <button class="reshuf" id="rs" type="button">↻ Đổi bộ clip + lời thoại khác</button>
   </div>
   <div class="sec"><h3><i>2</i>Tạo kịch bản hoàn chỉnh hơn với AI</h3>
     <p class="hint" style="margin:0 0 8px">Bấm 1 nút bên dưới: lệnh (đã có sẵn lời thoại mục 1 và tên shop) được copy, ChatGPT hoặc Gemini mở ra. Dán vào ô chat rồi gửi, AI trả về bảng kịch bản 5 phần, chữ trên màn hình, biểu cảm và lời thoại liền mạch để tập.</p>
@@ -562,9 +562,9 @@ function renderT1(){
     <p class="hint" style="margin:0 0 8px">Muốn video có phụ đề, tiêu đề, chia khung đẹp hơn? Nhờ AI của CapCut dựng giúp:</p>
     <div class="acts aiacts"><a class="btn" data-ai data-cap href="https://www.capcut.com/" target="_blank" rel="noopener">Copy lệnh + Mở CapCut</a></div>
     <p class="ok" hidden>Đã copy lệnh. Trong CapCut: AI Lab → dấu + → dán lệnh vào ô nhập.</p>
+    <details class="t1prev"><summary>Xem trước lệnh gửi CapCut</summary><pre class="capbrief">${esc(cbrief)}</pre></details>
     <div class="vids one-vid" style="margin-top:12px"><figure><video style="aspect-ratio:9/16" src="${f.sample||'media/mau-ai'}.mp4" poster="${f.sample||'media/mau-ai'}.jpg" controls playsinline preload="none"></video><figcaption>Video mẫu do AI dựng<small>Kết quả khi làm theo cách 3a</small></figcaption></figure></div>
     <ol class="steps"><li><span>Tải ${nclip} clip ở mục 1. Quay video của bạn theo lời thoại mục 1 (hoặc kịch bản AI viết ở mục 2): phần mở đầu tự quay, phần kết quay tại cửa hàng. Quay dọc, nói rõ, đứng chỗ sáng.</span></li><li><span>Bấm "Copy lệnh + Mở CapCut". Lệnh được copy sẵn và CapCut mở ra (chưa có app thì máy chuyển sang CH Play / App Store).</span></li><li><span>Trong CapCut: đăng nhập vào màn hình chính ➔ Chọn AI Lab ➔ bấm dấu + ➔ dán lệnh vào ô nhập lệnh.</span></li><li><span>Đính kèm video theo thứ tự: video mở đầu của bạn, clip 1, 2, 3 ở mục 1, rồi video kết tại cửa hàng (quay 1 video liền thì đính kèm video đó trước). Bấm gửi.</span></li><li><span>Xem video AI làm xong: đúng chiều dọc, chữ đủ dấu, hình máy không bị vẽ lại. Lỗi thì nhắn AI sửa tiếp. Xong thì xuất video và đăng TikTok với hashtag mục 4.</span></li></ol>
-    <details class="t1prev"><summary>Xem trước lệnh gửi CapCut</summary><pre class="capbrief">${esc(cbrief)}</pre></details>
   </div>
   <div class="sec"><h3><i>3b</i>Cách quay + đăng clip cơ bản</h3><ol class="steps">${STEPS1.map(s=>`<li><span>${esc(s)}</span></li>`).join('')}</ol></div>
   <div class="sec"><h3><i>4</i>Đăng bài</h3>
