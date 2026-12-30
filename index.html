@@ -165,7 +165,7 @@ const SHOWTABS=!!window.T1;
 let MODE=QT==='1'?'t1':QT==='12'?'t12':(T1START?'t1':'t12');if(!SHOWTABS)MODE='t12';
 function buildRg(){const src=MODE==='t1'?T1.REGIONS:REGIONS;$('#rg').innerHTML='<option value="">Tự hiện khi chọn Tỉnh</option>'+Object.entries(src).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join('')}
 buildRg();
-function buildPs(){if(MODE==='t1'){const rl=$('#rg').value,cur=$('#ps').value;$('#ps').innerHTML=T1.FEATS.map((f,i)=>{const ok=t1Has(f,rl);return `<option value="${i}"${ok?'':' disabled'}>${esc(f.title)}${ok?'':' (chưa có clip)'}</option>`}).join('');const o=$('#ps').querySelector(`option[value="${cur}"]:not([disabled])`)||$('#ps').querySelector('option:not([disabled])');if(o)$('#ps').value=o.value;return}
+function buildPs(){if(MODE==='t1'){const rl=$('#rg').value,cur=$('#ps').value;$('#ps').innerHTML=T1.FEATS.map((f,i)=>{const ok=t1Has(f,rl);return `<option value="${i}"${ok?'':' disabled'}>${f.date?esc(f.date)+' · ':''}${esc(f.title)}${ok?'':' (chưa có clip)'}</option>`}).join('');const o=$('#ps').querySelector(`option[value="${cur}"]:not([disabled])`)||$('#ps').querySelector('option:not([disabled])');if(o)$('#ps').value=o.value;return}
 const rg=$('#rg').value,cur=$('#ps').value;const ok=p=>!p.rg||(rg&&p.rg.includes(rg));
 $('#ps').innerHTML=[...new Set(POSTS.map(p=>p.gd))].map(g=>{const o=POSTS.map((p,i)=>p.gd===g&&ok(p)?`<option value="${i}">${p.push?'':p.date+' ('+p.dow+') · '}${esc(p.angle)}</option>`:'').join('');return o?`<optgroup label="${esc(g)}">${o}</optgroup>`:''}).join('');
 if(cur&&$('#ps').querySelector(`option[value="${cur}"]`))$('#ps').value=cur;}
@@ -540,7 +540,7 @@ function renderT1(){
   const big=Math.max(...picks.map(p=>p.clip?p.clip.mb:0));
   $('#out').innerHTML=`
   <div class="slate">
-    <div class="hd"><div><small>Tháng 1 · ${esc(f.name)}</small><h2>${esc(f.title)}</h2></div><span class="chip">${esc(f.short)}</span></div>
+    <div class="hd"><div><small>Tháng 1 · ${esc(f.date||f.name)}</small><h2>${esc(f.title)}</h2></div><span class="chip">${esc(f.short)}</span></div>
     <div class="meta"><div><small>Shop</small>${esc(shop)}</div><div><small>Nhân viên</small>${esc(pg)} · ${esc(ma)}</div><div><small>Tỉnh · Miền</small>${esc(tinh)} · ${esc(rname)}</div></div>
   </div>
   <div class="sec"><h3><i>1</i>Tải clip + lời thoại từng phần</h3>
