@@ -161,7 +161,7 @@ let CLIPS=[],salt=0,last=null;
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
 const T1START=new Date()>=new Date(2027,0,1),QT=(location.search.match(/[?&]thang=(1|12)\b/)||[])[1];
-const SHOWTABS=!!window.T1&&(T1START||!!QT||!/github\.io$/.test(location.hostname));
+const SHOWTABS=!!window.T1;
 let MODE=QT==='1'?'t1':QT==='12'?'t12':(T1START?'t1':'t12');if(!SHOWTABS)MODE='t12';
 function buildRg(){const src=MODE==='t1'?T1.REGIONS:REGIONS;$('#rg').innerHTML='<option value="">Tự hiện khi chọn Tỉnh</option>'+Object.entries(src).map(([k,v])=>`<option value="${k}">${esc(v.name)}</option>`).join('')}
 buildRg();
