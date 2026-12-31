@@ -591,7 +591,7 @@ function renderT1(){
   $('#out').hidden=false;
   if(window.TB)TB.init({l1:f.th1,l2:f.th2,tagY:56,tag:'OPPO · '+TB.titleCase(tinh)});
   $('#rs').onclick=()=>{salt++;t1Ev='Đổi bộ';renderT1();$('#out').scrollIntoView({behavior:'smooth'})};
-  T1CTX={tinh,mien:rname,shop,ma,pg,bai:f.title,combo:picks.filter(p=>!p.self).map(p=>p.code).join(' | '),key:[rl,slug(shop).toLowerCase(),slug(pg).toLowerCase()].join('|')};
+  T1CTX={tinh,mien:rname,shop,ma,pg,bai:f.title,combo:picks.filter(p=>!p.self).map(p=>p.code).join(' | '),key:[rl,String(ma).trim().toLowerCase(),slug(pg).toLowerCase()].join('|')};
   trk(t1Ev);t1Ev='Tạo kịch bản';
   return true;
 }
