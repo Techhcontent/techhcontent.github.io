@@ -520,6 +520,9 @@ ${T1R.map(r=>'- '+r).join('\n')}
 - Không thêm logo hay thương hiệu khác.`;
 }
 const STEPS1=['Tải 3 clip ở mục 1 về điện thoại.','Quay video của bạn: phần mở đầu tự quay và phần kết tại cửa hàng, nói theo lời thoại ở mục 1.','Vào TikTok, nhấn dấu "+", chọn 3 clip vừa tải ở mục 1.','Chọn Chỉnh sửa → "Lớp phủ" → tải lên video quay ở bước 2 → "Tách nền" → sắp xếp vị trí cho phù hợp trên video.','Dán hashtag ở mục 4, rồi đăng video.'];
+/* tracking Tháng 1 -> Google Sheet */
+const TRK_URL='https://script.google.com/macros/s/AKfycbz_VL6jXwTmxvAEk_a0dQAgtRZdvem9e0MYSU4gxpqZ2smmIRc5HDbbouwPtnKC-HGbXA/exec';let T1CTX=null,t1Ev='Tạo kịch bản';
+function trk(ev,x){if(!TRK_URL||TRK_URL.indexOf('https://')||MODE!=='t1'||!T1CTX)return;try{const b=JSON.stringify([Object.assign({ev},T1CTX,x||{})]);if(!(navigator.sendBeacon&&navigator.sendBeacon(TRK_URL,new Blob([b],{type:'text/plain'}))))fetch(TRK_URL,{method:'POST',mode:'no-cors',keepalive:true,body:b})}catch(e){}}
 function renderT1(){
   const tinh=$('#tinh').value,rl=$('#rg').value,shop=$('#shop').value.trim(),pg=$('#pg').value.trim(),ma=$('#ma').value.trim(),f=T1.FEATS[+$('#ps').value];
   if(!tinh||!shop||!pg||!ma){$('#err').textContent='Bạn chọn tỉnh và điền đủ tên shop, mã nhân viên, tên mình nha.';$('#err').hidden=false;return false}
@@ -548,7 +551,7 @@ function renderT1(){
     <div class="clips">${picks.map((p,i)=>{const [a,b]=T1.TIMES[i];return `<div class="clip t1part">${p.self?`<div class="t1code t1self">🎥<small>Tự quay</small></div>`:(p.clip.img?`<img src="${p.clip.img}" alt="">`:`<div class="t1code">${esc(p.code)}</div>`)}<div>
       <b>Phần ${p.n} · ${esc(p.name)} <span class="t1time">${a}–${b}s</span></b>
       <code>${p.self?esc(p.self):esc(p.hub)} · ${esc(p.idea)}</code>
-      ${p.self?'':`<code>${esc(rname)} › ${esc(p.code)}.${esc(p.clip.ext)} · ${p.clip.mb} MB</code><div class="dls"><a class="dl dlp" href="${dlu(p.clip.id)}" target="_blank" rel="noopener">⬇ Tải video</a><a class="dl" href="${vu(p.clip.id)}" target="_blank" rel="noopener">▶ Xem video</a>${p.folder?`<a class="dl" href="${fl(p.folder)}" target="_blank" rel="noopener">📁 Clip khác cùng cảnh</a>`:''}</div>`}
+      ${p.self?'':`<code>${esc(rname)} › ${esc(p.code)}.${esc(p.clip.ext)} · ${p.clip.mb} MB</code><div class="dls"><a class="dl dlp" data-trk="Tải video" data-clip="${esc(p.code)}" data-link="${vu(p.clip.id)}" href="${dlu(p.clip.id)}" target="_blank" rel="noopener">⬇ Tải video</a><a class="dl" data-trk="Xem video" data-clip="${esc(p.code)}" data-link="${vu(p.clip.id)}" href="${vu(p.clip.id)}" target="_blank" rel="noopener">▶ Xem video</a>${p.folder?`<a class="dl" data-trk="Mở folder" data-clip="${esc(p.code)}" data-link="${fl(p.folder)}" href="${fl(p.folder)}" target="_blank" rel="noopener">📁 Clip khác cùng cảnh</a>`:''}</div>`}
       <div class="t1say"><em>Lời thoại</em>"${esc(p.line)}"</div></div></div>`}).join('')}</div>
     <p class="hint">Phần 1 và Phần 5 bạn tự quay (Phần 5 quay tại cửa hàng). Phần 2–4 tải clip về để ghép. Nếu máy không tải được, bấm "Xem video" rồi bấm nút tải xuống của Google Drive.${big>80?` Clip khá nặng (lớn nhất ${big} MB), nên tải khi có Wi-Fi.`:''}</p>
   </div>
@@ -587,7 +590,9 @@ function renderT1(){
   <p class="foot">Clip và lời thoại được bốc theo tên shop, nên mỗi shop nhận một bộ khác nhau. Content tháng 1.</p>`;
   $('#out').hidden=false;
   if(window.TB)TB.init({l1:f.th1,l2:f.th2,tagY:56,tag:'OPPO · '+TB.titleCase(tinh)});
-  $('#rs').onclick=()=>{salt++;renderT1();$('#out').scrollIntoView({behavior:'smooth'})};
+  $('#rs').onclick=()=>{salt++;t1Ev='Đổi bộ';renderT1();$('#out').scrollIntoView({behavior:'smooth'})};
+  T1CTX={tinh,mien:rname,shop,ma,pg,bai:f.title,combo:picks.filter(p=>!p.self).map(p=>p.code).join(' | '),key:[rl,slug(shop).toLowerCase(),slug(pg).toLowerCase()].join('|')};
+  trk(t1Ev);t1Ev='Tạo kịch bản';
   return true;
 }
 
@@ -608,6 +613,7 @@ $('#out').addEventListener('click',e=>{const a=e.target.closest('[data-ai]');if(
 $('#out').addEventListener('click',async e=>{const b=e.target.closest('[data-c]');if(!b)return;const pre=b.closest('.copy').querySelector('pre');
   try{await navigator.clipboard.writeText(pre.textContent);b.textContent='Đã copy'}catch(_){const r=document.createRange();r.selectNodeContents(pre);const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Bấm giữ để copy'}
   setTimeout(()=>b.textContent='Copy',2000)});
+document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#out a[data-trk]');if(a)trk(a.dataset.trk,{clip:a.dataset.clip,link:a.dataset.link})},true);
 $('#f').addEventListener('submit',e=>{e.preventDefault();salt=0;if(MODE==='t1'){if(renderT1())$('#out').scrollIntoView({behavior:'smooth'});return}if(!CLIPS.length){$('#err').textContent='Đang tải danh sách clip, thử lại sau vài giây.';$('#err').hidden=false;return}if(render())$('#out').scrollIntoView({behavior:'smooth'})});
 if(!SHOWTABS){const tb=document.querySelector('.tabs');if(tb)tb.remove()}
 setTab(MODE);
